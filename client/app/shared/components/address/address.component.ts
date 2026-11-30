@@ -37,7 +37,7 @@ import {MatIcon} from '@angular/material/icon';
 import {CdkAccordion, CdkAccordionItem} from '@angular/cdk/accordion';
 import {MatInput} from '@angular/material/input';
 import {MatFormField, MatHint, MatLabel} from '@angular/material/form-field';
-import {AsyncPipe} from '@angular/common';
+import {AsyncPipe, DOCUMENT} from '@angular/common';
 import {shareReplay, tap} from 'rxjs/operators';
 
 @Component({
@@ -66,6 +66,7 @@ import {shareReplay, tap} from 'rxjs/operators';
 })
 export class AddressComponent implements OnInit, OnChanges {
     private readonly mapApiService = inject(MapApiService);
+    private readonly document = inject(DOCUMENT);
     private readonly ngZone = inject(NgZone);
     private readonly addressService = inject(AddressService);
     protected readonly countryService = inject(CountryService);
@@ -137,6 +138,8 @@ export class AddressComponent implements OnInit, OnChanges {
         streetViewControl: true,
         mapTypeControl: true,
         mapTypeControlOptions: {
+            // The Google Maps enum is not available yet, so it is the raw value of `ControlPosition.TOP_RIGHT`
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
             position: 11,
         },
         styles: [
@@ -347,7 +350,7 @@ export class AddressComponent implements OnInit, OnChanges {
                 }
             }
         });
-        observer.observe(document.body, {childList: true});
+        observer.observe(this.document.body, {childList: true});
         this.destroyRef.onDestroy(() => observer.disconnect());
     }
 

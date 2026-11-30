@@ -1,4 +1,5 @@
-import {Directive, forwardRef} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
+import {Directive, forwardRef, inject} from '@angular/core';
 import {type AbstractControl, NG_VALIDATORS, type Validator} from '@angular/forms';
 
 @Directive({
@@ -12,9 +13,11 @@ import {type AbstractControl, NG_VALIDATORS, type Validator} from '@angular/form
     ],
 })
 export class UrlValidatorDirective implements Validator {
+    private readonly document = inject(DOCUMENT);
+
     public validate(control: AbstractControl): Record<string, any> | null {
         // Ask the browser to validate for us
-        const c: HTMLInputElement = document.createElement('input');
+        const c: HTMLInputElement = this.document.createElement('input');
         c.type = 'url';
         c.value = control.value;
 

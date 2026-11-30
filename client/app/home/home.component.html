@@ -135,13 +135,7 @@
                     }
 
                     <!-- Add photos -->
-                    @if (
-                        progress === null &&
-                        (user.role === UserRole.administrator ||
-                            user.role === UserRole.senior ||
-                            user.role === UserRole.junior ||
-                            user.role === UserRole.major)
-                    ) {
+                    @if (progress === null && canManageCards()) {
                         <mat-divider />
                         <button
                             matIconButton
@@ -166,13 +160,7 @@
                     }
 
                     <!-- Export template -->
-                    @if (
-                        site === Site.Tiresias &&
-                        (user.role === UserRole.administrator ||
-                            user.role === UserRole.senior ||
-                            user.role === UserRole.junior ||
-                            user.role === UserRole.major)
-                    ) {
+                    @if (site === Site.Tiresias && canManageCards()) {
                         <button
                             matIconButton
                             class="classic-icon-button"

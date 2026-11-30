@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {CdkAccordion, CdkAccordionItem} from '@angular/cdk/accordion';
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
 
@@ -182,6 +183,7 @@ type InitialCardValues = {
 })
 export class CardComponent implements OnInit, OnChanges {
     private readonly route = inject(ActivatedRoute);
+    private readonly document = inject(DOCUMENT);
     private readonly router = inject(Router);
     private readonly changeService = inject(ChangeService);
     protected readonly cardService = inject(CardService);
@@ -604,9 +606,11 @@ export class CardComponent implements OnInit, OnChanges {
             this.isDilps = this.model.site === Site.Dilps;
 
             // Init visibility
-            this.visibility = findKey(this.visibilities, s => {
-                return s.value === this.model.visibility;
-            })!;
+            this.visibility = Number(
+                findKey(this.visibilities, s => {
+                    return s.value === this.model.visibility;
+                }),
+            ) as keyof CardVisibilities;
 
             this.institution = this.fetchedModel?.institution ?? null; // cache, see attribute docs
             this.artists = this.fetchedModel?.artists ?? []; // cache, see attribute docs
@@ -792,6 +796,12 @@ export class CardComponent implements OnInit, OnChanges {
 
     protected canUpdateCode(): boolean {
         return !!this.user && [UserRole.major, UserRole.administrator].includes(this.user.role);
+    }
+
+    protected hasReference(): boolean {
+        const m = this.model;
+
+        return !!(m.literature || m.page || m.figure || m.table || m.rights || m.isbn);
     }
 
     protected showSuggestedCode(): boolean {
@@ -996,7 +1006,7 @@ export class CardComponent implements OnInit, OnChanges {
         }
 
         // Turn HTML to plain text
-        const temp = document.createElement('div');
+        const temp = this.document.createElement('div');
         temp.innerHTML = item.name;
         const namePlainText = temp.textContent || temp.innerText || '';
 

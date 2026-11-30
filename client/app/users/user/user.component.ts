@@ -218,7 +218,9 @@ export class UserComponent extends AbstractDetailDirective<
     }
 
     protected roleDisabled(role: string): boolean {
-        return !this.userRolesAvailable.includes(role as UserRole);
+        const available: readonly string[] = this.userRolesAvailable;
+
+        return !available.includes(role);
     }
 
     /**

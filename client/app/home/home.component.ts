@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {Component, computed, inject, type OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {MatFabButton, MatIconButton} from '@angular/material/button';
@@ -112,6 +113,7 @@ export class HomeComponent implements OnInit {
     protected readonly userService = inject(UserService);
     protected readonly networkActivityService = inject(NetworkActivityService);
     private readonly snackBar = inject(MatSnackBar);
+    private readonly document = inject(DOCUMENT);
     private readonly alertService = inject(AlertService);
     private readonly dialog = inject(MatDialog);
     private readonly cardService = inject(CardService);
@@ -217,7 +219,7 @@ export class HomeComponent implements OnInit {
         // When navigating, scroll to top for each scrollable elements to avoid
         // having the previous "page"'s scroll position.
         this.routerEvents$.subscribe(() => {
-            document.querySelectorAll('.mat-sidenav-content, .scrollable').forEach(i => i.scroll({top: 0}));
+            this.document.querySelectorAll('.mat-sidenav-content, .scrollable').forEach(i => i.scroll({top: 0}));
         });
 
         // Welcome dialog would be shown to visitors once per session
@@ -361,6 +363,10 @@ export class HomeComponent implements OnInit {
         return !!this.nav;
     }
 
+    protected canManageCards(): boolean {
+        return [UserRole.administrator, UserRole.senior, UserRole.junior, UserRole.major].includes(this.user!.role);
+    }
+
     protected showThesaurusMenu(): boolean {
         const dilpsRoles = [UserRole.administrator, UserRole.senior, UserRole.major, UserRole.junior];
         const tiresiasRoles = [UserRole.administrator];
@@ -400,7 +406,7 @@ export class HomeComponent implements OnInit {
     }
 
     protected mailto(): void {
-        document.location.href = 'mailto:' + this.contact();
+        this.document.location.href = 'mailto:' + this.contact();
     }
 
     protected contact(): string {

@@ -217,7 +217,9 @@ export class CollectionComponent
 
     protected override postQuery(): void {
         // Init visibility
-        this.visibility = findKey(this.visibilities, s => s.value === this.data.item.visibility)!;
+        this.visibility = Number(
+            findKey(this.visibilities, s => s.value === this.data.item.visibility),
+        ) as keyof CollectionVisibilities;
         this.publicWhenLoaded = this.data.item.visibility === CollectionVisibility.Member;
 
         if (this.isUpdatePage()) {

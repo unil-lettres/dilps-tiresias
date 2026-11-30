@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {
     Component,
     DestroyRef,
@@ -54,6 +55,7 @@ type GalleryModel = CardsQuery['cards']['items'][0] & ModelAttributes;
 })
 export class ViewGridComponent implements OnInit, ViewInterface {
     private readonly router = inject(Router);
+    private readonly document = inject(DOCUMENT);
     private readonly route = inject(ActivatedRoute);
 
     private readonly destroyRef = inject(DestroyRef);
@@ -419,7 +421,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
 
     private getHistoricIcon(heightPx?: number): HTMLElement | null {
         if (!this.originalHistoricIcon) {
-            this.originalHistoricIcon = document.querySelector('#original-historic-icon');
+            this.originalHistoricIcon = this.document.querySelector('#original-historic-icon');
         }
 
         if (!this.originalHistoricIcon) {

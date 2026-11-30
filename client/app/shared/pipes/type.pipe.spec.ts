@@ -36,6 +36,7 @@ describe('TypePipe', () => {
         expect(pipe.transform(UserType.Default)).toBe('Externe');
         expect(pipe.transform(UserType.Aai)).toBe('AAI');
         expect(pipe.transform(UserType.Legacy)).toBe('Legacy');
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- Intentionally invalid
         expect(pipe.transform('non-existing-type' as UserType)).toBe('');
     });
 });

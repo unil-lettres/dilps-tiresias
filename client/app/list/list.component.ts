@@ -28,6 +28,7 @@ import {
     onHistoryEvent,
     type PaginationInput,
     type Sorting,
+    SortingOrder,
     toUrl,
     type WithId,
 } from '@ecodev/natural';
@@ -64,7 +65,6 @@ import {
     CardVisibility,
     type CreateCard,
     Site,
-    SortingOrder,
     UserRole,
     type ViewerQuery,
 } from '../shared/generated-types';
@@ -243,7 +243,6 @@ export class ListComponent
     /**
      * Expose enum for template
      */
-    protected readonly SortingOrder = SortingOrder;
 
     /**
      * Checked content for selection
@@ -369,9 +368,9 @@ export class ListComponent
         this.showLabels = sessionStorage.getItem('showLabels') !== 'false';
 
         // Init view from last selection Defaults on grid
-        const viewMode = sessionStorage.getItem('view-mode');
+        const viewMode = Object.values(ViewMode).find(v => v === sessionStorage.getItem('view-mode'));
         if (viewMode) {
-            this.viewMode = viewMode as ViewMode;
+            this.viewMode = viewMode;
         }
 
         // Setup admin features

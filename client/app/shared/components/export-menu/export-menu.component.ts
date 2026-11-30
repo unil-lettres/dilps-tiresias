@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {Component, inject, input, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatMenu, MatMenuItem, MatMenuTrigger} from '@angular/material/menu';
 import {MatIconButton} from '@angular/material/button';
@@ -24,6 +25,7 @@ export enum ExportTheme {
 })
 export class ExportMenuComponent {
     private readonly exportService = inject(ExportService);
+    private readonly document = inject(DOCUMENT);
     private readonly alertService = inject(AlertService);
 
     public readonly showExcelExportation = input(true);
@@ -133,7 +135,7 @@ export class ExportMenuComponent {
 
         this.exportService.create(input).subscribe(newExport => {
             if (newExport.filename) {
-                window.document.location.href = '/export/' + newExport.filename;
+                this.document.location.href = '/export/' + newExport.filename;
             } else {
                 this.alertService.info(
                     "L'exportation est en cours de préparation. Un email vous sera envoyé quand il sera prêt.",

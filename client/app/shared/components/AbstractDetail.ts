@@ -36,7 +36,7 @@ export class AbstractDetailDirective<
         unknown,
         any
     >,
-    Extra extends Record<string, any> = Record<never, any>,
+    Extra extends Record<string, any> = object,
 > implements OnInit {
     protected readonly alertService = inject(AlertService);
     public readonly dialogRef = inject<MatDialogRef<unknown>>(MatDialogRef);

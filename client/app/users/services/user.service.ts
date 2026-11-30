@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {DestroyRef, inject, Service} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {fromEvent, type Observable, Subject, switchMap} from 'rxjs';
@@ -58,6 +59,7 @@ export class UserService extends AbstractContextualizedService<
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly storage = inject(LOCAL_STORAGE);
+    private readonly document = inject(DOCUMENT);
 
     /**
      * This key will be used to store the viewer ID, but that value should never
@@ -172,7 +174,7 @@ export class UserService extends AbstractContextualizedService<
                 }
 
                 // Don't do anything if the event comes from the current browser tab
-                if (window.document.hasFocus()) {
+                if (this.document.hasFocus()) {
                     return;
                 }
 

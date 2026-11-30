@@ -88,6 +88,7 @@ export class ViewMapComponent {
         zoomControl: true,
         scrollwheel: true,
         streetViewControl: true,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- The Google Maps enum is not available yet, so it is the raw value of `ControlPosition.TOP_CENTER`
         mapTypeControlOptions: {position: 10.0},
     };
 

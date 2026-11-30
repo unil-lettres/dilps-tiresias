@@ -1,3 +1,4 @@
+import {DOCUMENT} from '@angular/common';
 import {Component, effect, inject, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {Title} from '@angular/platform-browser';
 import {RouterOutlet} from '@angular/router';
@@ -110,6 +111,7 @@ export class AppComponent {
     private readonly themeService = inject(NaturalThemeService);
     private readonly site = inject(SITE);
     private readonly title = inject(Title);
+    private readonly document = inject(DOCUMENT);
 
     private readonly ngProgressRef = viewChild.required(NgProgressRef);
 
@@ -118,7 +120,7 @@ export class AppComponent {
      */
     protected initialized = false;
 
-    private favIcon: HTMLLinkElement = document.querySelector('#favIcon')!;
+    private favIcon: HTMLLinkElement = this.document.querySelector('#favIcon')!;
 
     public constructor() {
         effect(() => {
