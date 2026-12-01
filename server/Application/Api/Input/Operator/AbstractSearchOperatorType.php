@@ -192,8 +192,10 @@ abstract class AbstractSearchOperatorType extends AbstractOperator
             $metadataClass = $this->mapAliasToMetadata[$table];
 
             // Find an index flagged as fulltext.
-            foreach ($metadataClass->table['indexes'] as $index) {
-                if (in_array('fulltext', $index['flags'] ?? [], true)) {
+            /** @var array<array{flags?: array, fields?: non-empty-list<string>}> $indexes */
+            $indexes = $metadataClass->table['indexes'] ?? [];
+            foreach ($indexes as $index) {
+                if (isset($index['fields']) && in_array('fulltext', $index['flags'] ?? [], true)) {
                     // Check that all table fields are in the index columns.
                     $fieldsInIndex = array_intersect($tableFields, $index['fields']);
 
