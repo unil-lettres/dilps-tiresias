@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bcd6fdfdd7fe8c3aa84a5f70271f6389",
+    "content-hash": "0d48caee2cc54d009fb34129423cb95f",
     "packages": [
         {
             "name": "beberlei/doctrineextensions",
@@ -1171,16 +1171,16 @@
         },
         {
             "name": "ecodev/felix",
-            "version": "17.0.7",
+            "version": "17.0.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Ecodev/felix.git",
-                "reference": "390e2685bc8953bbf58c2a3f9b6a20ad142773db"
+                "reference": "595d03402176991b2a5863f882ed240d6cdedeaf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Ecodev/felix/zipball/390e2685bc8953bbf58c2a3f9b6a20ad142773db",
-                "reference": "390e2685bc8953bbf58c2a3f9b6a20ad142773db",
+                "url": "https://api.github.com/repos/Ecodev/felix/zipball/595d03402176991b2a5863f882ed240d6cdedeaf",
+                "reference": "595d03402176991b2a5863f882ed240d6cdedeaf",
                 "shasum": ""
             },
             "require": {
@@ -1238,9 +1238,10 @@
             "description": "Various utilities tailored for our ecosystem",
             "support": {
                 "issues": "https://github.com/Ecodev/felix/issues",
-                "source": "https://github.com/Ecodev/felix/tree/17.0.7"
+                "source": "https://github.com/Ecodev/felix/tree/17.0.8"
             },
-            "time": "2026-11-25T05:15:37+00:00"
+            "time": "2026-12-03T11:08:49+00:00",
+            "published-time": "2026-12-03T11:19:00+00:00"
         },
         {
             "name": "ecodev/graphql-doctrine",
@@ -10291,5 +10292,5 @@
         "ext-zip": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
