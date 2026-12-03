@@ -1,4 +1,5 @@
 import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
+import {formatCardLabel} from '../../../card/card.utils';
 import {CardService} from '../../../card/services/card.service';
 import {type CardsQuery} from '../../generated-types';
 import {MatButton} from '@angular/material/button';
@@ -18,7 +19,5 @@ export class CardSelectorComponent {
 
     protected card: CardsQuery['cards']['items'][0] | null = null;
 
-    protected displayWith(item: CardsQuery['cards']['items'][0] | string | null): string {
-        return item && typeof item !== 'string' ? item.name + ' (' + item.id + ')' : '';
-    }
+    protected readonly displayWith = formatCardLabel;
 }

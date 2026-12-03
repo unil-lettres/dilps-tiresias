@@ -1,3 +1,11 @@
+import {type CardsQuery} from '../shared/generated-types';
+
+export function formatCardLabel(
+    card: Pick<CardsQuery['cards']['items'][0], 'plainName' | 'id'> | string | null,
+): string {
+    return card && typeof card !== 'string' ? `${card.plainName} (${card.id})` : '';
+}
+
 /**
  * The maximum length of the code of a card, as stored by the server
  */

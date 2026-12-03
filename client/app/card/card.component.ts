@@ -1,4 +1,3 @@
-import {DOCUMENT} from '@angular/common';
 import {CdkAccordion, CdkAccordionItem} from '@angular/cdk/accordion';
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
 
@@ -106,7 +105,7 @@ import {TagService} from '../tags/services/tag.service';
 import {TagComponent} from '../tags/tag/tag.component';
 import {UserService} from '../users/services/user.service';
 import {CardService} from './services/card.service';
-import {suggestCode} from './card.utils';
+import {formatCardLabel, suggestCode} from './card.utils';
 
 export type CardInputWithId = CardInput & {id?: string};
 
@@ -183,7 +182,6 @@ type InitialCardValues = {
 })
 export class CardComponent implements OnInit, OnChanges {
     private readonly route = inject(ActivatedRoute);
-    private readonly document = inject(DOCUMENT);
     private readonly router = inject(Router);
     private readonly changeService = inject(ChangeService);
     protected readonly cardService = inject(CardService);
@@ -1000,18 +998,7 @@ export class CardComponent implements OnInit, OnChanges {
         return this.canSuggestUpdate();
     }
 
-    protected displayWith(item: CardsQuery['cards']['items'][0] | null): string {
-        if (!item) {
-            return '';
-        }
-
-        // Turn HTML to plain text
-        const temp = this.document.createElement('div');
-        temp.innerHTML = item.name;
-        const namePlainText = temp.textContent || temp.innerText || '';
-
-        return namePlainText + ' (' + item.id + ')';
-    }
+    protected readonly displayWith = formatCardLabel;
 
     protected useSuggestedCode(event: Event): void {
         event.preventDefault();
