@@ -20,7 +20,7 @@ return [
     [
         'errors' => [
             [
-                'message' => "Vous n'avez pas le droit de créer un export.",
+                'message' => "Vous n'avez pas le droit de créer un export. Vous n'êtes pas connecté·e, votre session a peut-être expiré.",
                 'extensions' => [
                     'showSnack' => true,
                 ],

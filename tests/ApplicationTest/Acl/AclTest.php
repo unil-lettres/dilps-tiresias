@@ -78,4 +78,17 @@ class AclTest extends TestCase
         self::assertTrue($acl->isCurrentUserAllowed($collection, 'read'), 'admin can do anything');
         self::assertNull($acl->getLastDenialMessage());
     }
+
+    public function testGetUserDenialMessage(): void
+    {
+        $acl = new Acl();
+        $card = new Card();
+
+        $student = new User();
+        User::setCurrent($student);
+        self::assertSame("Vous n'avez pas le droit de modifier cette fiche.", $acl->getUserDenialMessage($card, 'update'));
+
+        User::setCurrent(null);
+        self::assertSame("Vous n'avez pas le droit de modifier cette fiche. Vous n'êtes pas connecté·e, votre session a peut-être expiré.", $acl->getUserDenialMessage($card, 'update'), 'anonymous is told they may have been logged out');
+    }
 }

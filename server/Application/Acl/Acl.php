@@ -188,7 +188,7 @@ class Acl extends \Ecodev\Felix\Acl\Acl
             default => ['cet élément', 'un élément'],
         };
 
-        return match ($privilege) {
+        $message = match ($privilege) {
             'read' => "Vous n'avez pas accès à $thisObject.",
             'create' => "Vous n'avez pas le droit de créer $anObject.",
             'update' => "Vous n'avez pas le droit de modifier $thisObject.",
@@ -198,5 +198,12 @@ class Acl extends \Ecodev\Felix\Acl\Acl
             'manageSubscribers' => "Vous n'avez pas le droit de gérer les lecteur·rice·s de $thisObject.",
             default => "Vous n'avez pas le droit d'effectuer cette action.",
         };
+
+        // The client keeps showing the actions of a logged-in user after their session expired
+        if (!User::getCurrent()) {
+            $message .= " Vous n'êtes pas connecté·e, votre session a peut-être expiré.";
+        }
+
+        return $message;
     }
 }
