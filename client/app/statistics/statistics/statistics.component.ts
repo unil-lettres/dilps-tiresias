@@ -110,7 +110,7 @@ type SerieData = {
     host: {class: 'toolbar-page'},
 })
 export class StatisticsComponent {
-    private readonly apollo = inject(Apollo);
+    readonly #apollo = inject(Apollo);
     protected readonly userService = inject(UserService);
 
     protected frequentationQvm = new NaturalQueryVariablesManager<StatisticsQueryVariables>();
@@ -118,7 +118,7 @@ export class StatisticsComponent {
     protected statType: keyof Values = 'pageCount';
     protected cardType = 'cardCreation';
     protected userType = 'userCreation';
-    private series = new Map<keyof Values, any>();
+    #series = new Map<keyof Values, any>();
 
     protected availableTypes = {
         pageCount: 'Visites de page',
@@ -139,11 +139,11 @@ export class StatisticsComponent {
 
     protected availablePeriods: Period[] = [];
     protected period: string;
-    private categories: string[] = [];
+    #categories: string[] = [];
     protected frequentation!: StatisticInput;
     protected cards!: StatisticInput;
     protected users!: StatisticInput;
-    private raw!: Literal;
+    #raw!: Literal;
     protected user: UsersQuery['users']['items'][0] | null = null;
 
     // public usersFilter: UserFilter;
@@ -163,16 +163,16 @@ export class StatisticsComponent {
             ],
         });
 
-        this.buildAvailablePeriods();
+        this.#buildAvailablePeriods();
         this.period = this.availablePeriods[0].key;
-        this.reset();
+        this.#reset();
         this.update();
 
         statisticService
             .watchAll(this.frequentationQvm)
             .pipe(takeUntilDestroyed())
             .subscribe(result => {
-                this.reset();
+                this.#reset();
 
                 const seriesData: SeriesData = {
                     anonymous: {
@@ -218,7 +218,7 @@ export class StatisticsComponent {
                     this.data.default.values.uniqueLoginCount += s.defaultUniqueLoginCount;
                     this.data.aai.values.uniqueLoginCount += s.aaiUniqueLoginCount;
 
-                    this.categories.push(s.date);
+                    this.#categories.push(s.date);
 
                     seriesData.anonymous.pageCount.push(s.anonymousPageCount);
                     seriesData.default.pageCount.push(s.defaultPageCount);
@@ -236,18 +236,18 @@ export class StatisticsComponent {
                     seriesData.aai.uniqueLoginCount.push(s.aaiUniqueLoginCount);
                 });
 
-                this.buildOneSeries(seriesData, 'pageCount');
-                this.buildOneSeries(seriesData, 'detailCount');
-                this.buildOneSeries(seriesData, 'searchCount');
-                this.buildOneSeries(seriesData, 'uniqueLoginCount');
+                this.#buildOneSeries(seriesData, 'pageCount');
+                this.#buildOneSeries(seriesData, 'detailCount');
+                this.#buildOneSeries(seriesData, 'searchCount');
+                this.#buildOneSeries(seriesData, 'uniqueLoginCount');
 
                 this.applyFrequentationTypeSelection();
             });
     }
 
-    private reset(): void {
-        this.series.clear();
-        this.categories = [];
+    #reset(): void {
+        this.#series.clear();
+        this.#categories = [];
         this.data = {
             anonymous: {
                 name: 'Visiteurs',
@@ -288,8 +288,8 @@ export class StatisticsComponent {
         };
     }
 
-    private buildOneSeries(seriesData: SeriesData, key: keyof Values): void {
-        this.series.set(key, [
+    #buildOneSeries(seriesData: SeriesData, key: keyof Values): void {
+        this.#series.set(key, [
             {
                 name: this.data.anonymous.name,
                 data: seriesData.anonymous[key],
@@ -305,7 +305,7 @@ export class StatisticsComponent {
         ]);
     }
 
-    private buildAvailablePeriods(): void {
+    #buildAvailablePeriods(): void {
         this.availablePeriods.push({
             key: 'month',
             name: 'Mois en cours',
@@ -348,7 +348,7 @@ export class StatisticsComponent {
         const period = this.availablePeriods.find(p => p.key === this.period);
         this.frequentationQvm.set('filter', {filter: period!.filter});
         this.applyFrequentationTypeSelection();
-        this.fetchCardAndUser();
+        this.#fetchCardAndUser();
     }
 
     protected applyFrequentationTypeSelection(): void {
@@ -365,19 +365,19 @@ export class StatisticsComponent {
             ],
             chart: {
                 name: this.availableTypes[this.statType],
-                categories: this.categories,
-                series: this.series.get(this.statType) || [],
+                categories: this.#categories,
+                series: this.#series.get(this.statType) || [],
             },
         };
     }
 
     protected applyCardAndUserTypeSelection(): void {
-        this.cards = this.raw[this.cardType];
-        this.users = this.raw[this.userType];
+        this.cards = this.#raw[this.cardType];
+        this.users = this.#raw[this.userType];
     }
 
-    private fetchCardAndUser(): void {
-        this.apollo
+    #fetchCardAndUser(): void {
+        this.#apollo
             .query<ExtraStatisticsQuery>({
                 query: extraStatisticsQuery,
                 variables: {
@@ -387,7 +387,7 @@ export class StatisticsComponent {
             })
             .pipe(ignoreErrors())
             .subscribe(result => {
-                this.raw = JSON.parse(result.data.extraStatistics);
+                this.#raw = JSON.parse(result.data.extraStatistics);
                 this.applyCardAndUserTypeSelection();
             });
     }

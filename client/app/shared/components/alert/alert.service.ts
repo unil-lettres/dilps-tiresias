@@ -6,17 +6,17 @@ import {ConfirmComponent, type ConfirmData} from './confirm.component';
 
 @Service()
 export class AlertService {
-    private readonly dialog = inject(MatDialog);
-    private readonly snackBar = inject(MatSnackBar);
+    readonly #dialog = inject(MatDialog);
+    readonly #snackBar = inject(MatSnackBar);
 
     public info(message: string, duration = 1500): MatSnackBarRef<SimpleSnackBar> {
-        return this.snackBar.open(message, undefined, {
+        return this.#snackBar.open(message, undefined, {
             duration: duration,
         });
     }
 
     public error(message: string, duration = 1500): MatSnackBarRef<SimpleSnackBar> {
-        return this.snackBar.open(message, undefined, {
+        return this.#snackBar.open(message, undefined, {
             duration: duration,
             panelClass: ['snackbar-error'],
         });
@@ -30,7 +30,7 @@ export class AlertService {
         confirmButtonColor?: 'primary' | 'tertiary' | 'error',
         confirmButtonType?: 'elevated' | 'outlined' | 'filled',
     ): Observable<any> {
-        const dialog = this.dialog.open<ConfirmComponent, ConfirmData>(ConfirmComponent, {
+        const dialog = this.#dialog.open<ConfirmComponent, ConfirmData>(ConfirmComponent, {
             data: {
                 title: title,
                 message: message,

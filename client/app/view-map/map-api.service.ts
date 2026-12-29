@@ -6,9 +6,9 @@ import {environment} from '../../environments/environment';
 
 @Service()
 export class MapApiService {
-    private readonly httpClient = inject(HttpClient);
+    readonly #httpClient = inject(HttpClient);
 
-    public readonly loaded = this.httpClient
+    public readonly loaded = this.#httpClient
         // eslint-disable-next-line @typescript-eslint/no-deprecated
         .jsonp('https://maps.googleapis.com/maps/api/js?libraries=places&key=' + environment.agmApiKey, 'callback')
         .pipe(

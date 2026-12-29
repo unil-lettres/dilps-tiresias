@@ -62,9 +62,9 @@ export class CardService extends AbstractContextualizedService<
     DeleteCards['deleteCards'],
     DeleteCardsVariables
 > {
-    private readonly routeReuse = inject(RouteReuseStrategy) as AppRouteReuseStrategy;
+    readonly #routeReuse = inject(RouteReuseStrategy) as AppRouteReuseStrategy;
 
-    private collectionIdForCreation: string | null = null;
+    #collectionIdForCreation: string | null = null;
 
     public constructor() {
         super('card', cardQuery, cardsQuery, createCard, updateCard, deleteCards);
@@ -189,14 +189,14 @@ export class CardService extends AbstractContextualizedService<
         object: CreateCardVariables['input'],
         collection: CreateCardVariables['collection'],
     ): Observable<unknown> {
-        this.collectionIdForCreation = collection ? collection.id : null;
+        this.#collectionIdForCreation = collection ? collection.id : null;
 
         return this.create(object);
     }
 
     protected override getPartialVariablesForCreation(): Partial<CreateCardVariables> {
-        const result = this.collectionIdForCreation ? {collection: this.collectionIdForCreation} : {};
-        this.collectionIdForCreation = null;
+        const result = this.#collectionIdForCreation ? {collection: this.#collectionIdForCreation} : {};
+        this.#collectionIdForCreation = null;
 
         return result;
     }
@@ -254,7 +254,7 @@ export class CardService extends AbstractContextualizedService<
         return super.updateNow(object, options).pipe(
             tap(() => {
                 if (resetRouteReuse) {
-                    this.routeReuse.clearDetachedRoutes();
+                    this.#routeReuse.clearDetachedRoutes();
                 }
             }),
         );
@@ -268,7 +268,7 @@ export class CardService extends AbstractContextualizedService<
         return super.delete(objects, options).pipe(
             tap(() => {
                 if (resetRouteReuse) {
-                    this.routeReuse.clearDetachedRoutes();
+                    this.#routeReuse.clearDetachedRoutes();
                 }
             }),
         );

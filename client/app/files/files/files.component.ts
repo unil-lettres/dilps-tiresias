@@ -48,47 +48,47 @@ type Tuple = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FilesComponent implements OnInit {
-    private readonly fileService = inject(FileService);
-    private readonly alertService = inject(AlertService);
+    readonly #fileService = inject(FileService);
+    readonly #alertService = inject(AlertService);
 
     public get disabled(): boolean {
-        return this._disabled;
+        return this.#disabled;
     }
 
     @Input()
     public set disabled(value: boolean) {
-        this._disabled = value;
+        this.#disabled = value;
 
-        this.columns = this._disabled ? ['name'] : ['name', 'delete'];
+        this.columns = this.#disabled ? ['name'] : ['name', 'delete'];
     }
 
     protected columns: string[] = [];
-    private _card!: CardQuery['card'];
+    #card!: CardQuery['card'];
 
-    private _disabled = false;
+    #disabled = false;
 
     protected readonly accept = UPLOAD_CONFIG.ACCEPTED_CARD_FILES_TYPES;
     protected readonly maxFileSize = UPLOAD_CONFIG.MAX_FILE_SIZE;
 
     public get card(): CardQuery['card'] {
-        return this._card;
+        return this.#card;
     }
 
     @Input({required: true})
     public set card(card: CardQuery['card']) {
-        this._card = card;
+        this.#card = card;
 
-        if (this._card?.id) {
+        if (this.#card?.id) {
             const filter: FilesQueryVariables = {
-                filter: {groups: [{conditions: [{card: {equal: {value: this._card.id}}}]}]},
+                filter: {groups: [{conditions: [{card: {equal: {value: this.#card.id}}}]}]},
             };
 
-            this.filesQvm.set('filter', filter);
+            this.#filesQvm.set('filter', filter);
         }
     }
 
     protected dataSource!: NaturalDataSource<PaginatedData<Tuple>>;
-    private readonly filesQvm = new NaturalQueryVariablesManager<FilesQueryVariables>();
+    readonly #filesQvm = new NaturalQueryVariablesManager<FilesQueryVariables>();
 
     public constructor() {
         // Trigger column selection
@@ -96,7 +96,7 @@ export class FilesComponent implements OnInit {
     }
 
     public ngOnInit(): void {
-        const files = this.fileService.getAll(this.filesQvm);
+        const files = this.#fileService.getAll(this.#filesQvm);
         this.dataSource = new NaturalDataSource<PaginatedData<Tuple>>(
             files.pipe(
                 map(result => {
@@ -112,11 +112,11 @@ export class FilesComponent implements OnInit {
     }
 
     protected uploadFiles(selection: FileSelection): void {
-        handleFileSizeErrors(selection, this.alertService);
+        handleFileSizeErrors(selection, this.#alertService);
 
         selection.valid.forEach(file => {
             const input: FileInput = {
-                card: this._card,
+                card: this.#card,
                 name: file.name,
                 file: file,
             };
@@ -124,7 +124,7 @@ export class FilesComponent implements OnInit {
             const tuple: Tuple = {input: input};
             this.dataSource.push(tuple);
 
-            this.fileService.create(input).subscribe(newFile => {
+            this.#fileService.create(input).subscribe(newFile => {
                 tuple.file = newFile;
                 delete tuple.input;
             });
@@ -132,7 +132,7 @@ export class FilesComponent implements OnInit {
     }
 
     protected delete(tuple: Tuple): void {
-        this.alertService
+        this.#alertService
             .confirm(
                 `Supprimer le fichier « ${tuple.file?.name} » ?`,
                 `<strong>Cette action est irréversible.</strong>`,
@@ -143,7 +143,7 @@ export class FilesComponent implements OnInit {
             )
             .subscribe(confirmed => {
                 if (confirmed) {
-                    this.fileService.delete([tuple.file!]).subscribe(() => this.dataSource.remove(tuple));
+                    this.#fileService.delete([tuple.file!]).subscribe(() => this.dataSource.remove(tuple));
                 }
             });
     }

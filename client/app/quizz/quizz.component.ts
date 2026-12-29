@@ -34,8 +34,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class QuizzComponent implements OnInit {
-    private readonly route = inject(ActivatedRoute);
-    private readonly cardService = inject(CardService);
+    readonly #route = inject(ActivatedRoute);
+    readonly #cardService = inject(CardService);
 
     protected cards: string[] = [];
     protected card: CardQuery['card'] | null = null;
@@ -48,18 +48,18 @@ export class QuizzComponent implements OnInit {
         dating: false,
     };
     protected formCtrl: FormControl = new FormControl();
-    private routeParams$ = this.route.params.pipe(takeUntilDestroyed());
-    private formChange$ = this.formCtrl.valueChanges.pipe(takeUntilDestroyed(), debounceTime(500));
+    #routeParams$ = this.#route.params.pipe(takeUntilDestroyed());
+    #formChange$ = this.formCtrl.valueChanges.pipe(takeUntilDestroyed(), debounceTime(500));
 
     public ngOnInit(): void {
-        this.routeParams$.subscribe(params => {
+        this.#routeParams$.subscribe(params => {
             if (params.cards) {
                 this.cards = params.cards.split(',');
-                this.getCard(0);
+                this.#getCard(0);
             }
         });
 
-        this.formChange$.subscribe(val => {
+        this.#formChange$.subscribe(val => {
             if (this.card) {
                 this.attributes = test(val, this.card);
             }
@@ -68,34 +68,34 @@ export class QuizzComponent implements OnInit {
 
     protected goToNext(): void {
         this.formCtrl.setValue('');
-        this.getCard(this.currentIndex + 1);
+        this.#getCard(this.currentIndex + 1);
     }
 
     protected restart(): void {
         this.formCtrl.setValue('');
-        this.getCard(0);
+        this.#getCard(0);
     }
 
     protected getArtistsNames(artists: CardQuery['card']['artists']): string {
         return artists.map(a => a.name).join(', ');
     }
 
-    private getCard(index: number): void {
+    #getCard(index: number): void {
         const id = this.cards[index];
         if (!id) {
             return;
         }
 
         this.currentIndex = index;
-        this.cardService.getOne(id).subscribe((card: any) => {
+        this.#cardService.getOne(id).subscribe((card: any) => {
             // Another card may have been asked for while this one was loading
             if (index === this.currentIndex) {
-                this.selectCard(card);
+                this.#selectCard(card);
             }
         });
     }
 
-    private selectCard(card: CardQuery['card']): void {
+    #selectCard(card: CardQuery['card']): void {
         this.card = card;
         this.imageSrc = CardService.getImageLink(card, 2000);
         this.attributes = {

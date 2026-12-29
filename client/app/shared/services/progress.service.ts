@@ -11,21 +11,21 @@ export type ProgressBar = {
  */
 @Service()
 export class ProgressService {
-    private progressBar: ProgressBar | null = null;
+    #progressBar: ProgressBar | null = null;
 
     public setProgressBar(bar: ProgressBar): void {
-        this.progressBar = bar;
+        this.#progressBar = bar;
     }
 
     public startManual(): void {
-        this.progressBar?.startManual();
+        this.#progressBar?.startManual();
     }
 
     public set(value: number): void {
-        this.progressBar?.set(value);
+        this.#progressBar?.set(value);
     }
 
     public completeManual(): void {
-        this.progressBar?.completeManual();
+        this.#progressBar?.completeManual();
     }
 }

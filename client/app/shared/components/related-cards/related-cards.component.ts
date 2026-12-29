@@ -78,9 +78,9 @@ export class RelatedCardsComponent implements OnInit, OnChanges {
     /**
      * Query variables for retrieve related cards.
      */
-    private readonly cardsQueryVariables = new NaturalQueryVariablesManager<CardsQueryVariables>();
+    readonly #cardsQueryVariables = new NaturalQueryVariablesManager<CardsQueryVariables>();
 
-    private readonly cardService$ = this.cardService.watchAll(this.cardsQueryVariables).pipe(takeUntilDestroyed());
+    readonly #cardService$ = this.cardService.watchAll(this.#cardsQueryVariables).pipe(takeUntilDestroyed());
 
     public constructor() {
         const breakpointObserver = inject(BreakpointObserver);
@@ -103,7 +103,7 @@ export class RelatedCardsComponent implements OnInit, OnChanges {
         if (changes.card) {
             // Update the query variables to retrieve related cards of the new
             // card.
-            this.cardsQueryVariables.set('search', {
+            this.#cardsQueryVariables.set('search', {
                 filter: {
                     groups: [
                         {
@@ -121,7 +121,7 @@ export class RelatedCardsComponent implements OnInit, OnChanges {
     }
 
     public ngOnInit(): void {
-        this.cardService$.subscribe(result => {
+        this.#cardService$.subscribe(result => {
             this.cards = result.items;
         });
     }

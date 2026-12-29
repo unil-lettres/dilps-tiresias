@@ -181,12 +181,12 @@ type InitialCardValues = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class CardComponent implements OnInit, OnChanges {
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly changeService = inject(ChangeService);
+    readonly #route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
+    readonly #changeService = inject(ChangeService);
     protected readonly cardService = inject(CardService);
     protected readonly errorService = inject(ErrorService);
-    private readonly alertService = inject(AlertService);
+    readonly #alertService = inject(AlertService);
     protected readonly artistService = inject(ArtistService);
     protected readonly institutionSortedByUsageService = inject(InstitutionSortedByUsageService);
     protected readonly materialService = inject(MaterialService);
@@ -195,10 +195,10 @@ export class CardComponent implements OnInit, OnChanges {
     protected readonly domainService = inject(DomainService);
     protected readonly antiqueNameService = inject(AntiqueNameService);
     protected readonly periodService = inject(PeriodService);
-    private readonly dialog = inject(MatDialog);
-    private readonly userService = inject(UserService);
-    private readonly statisticService = inject(StatisticService);
-    private readonly linkService = inject(NaturalLinkMutationService);
+    readonly #dialog = inject(MatDialog);
+    readonly #userService = inject(UserService);
+    readonly #statisticService = inject(StatisticService);
+    readonly #linkService = inject(NaturalLinkMutationService);
 
     /**
      * The card as input used for the form and mutation.
@@ -461,7 +461,7 @@ export class CardComponent implements OnInit, OnChanges {
     /**
      * Snapshot of fetchedModel taken when entering edit mode, used to restore original data on discard.
      */
-    private fetchedModelSnapshot: CardQuery['card'] | null = null;
+    #fetchedModelSnapshot: CardQuery['card'] | null = null;
 
     /**
      * Sorted list collections by their hierarchicNames
@@ -488,13 +488,13 @@ export class CardComponent implements OnInit, OnChanges {
         isbn: '',
     };
 
-    private readonly routeData$ = this.route.data.pipe(takeUntilDestroyed());
-    private readonly routeParams$ = this.route.params.pipe(takeUntilDestroyed());
+    readonly #routeData$ = this.#route.data.pipe(takeUntilDestroyed());
+    readonly #routeParams$ = this.#route.params.pipe(takeUntilDestroyed());
 
     @Input()
     public set editable(val: boolean) {
         if (val && !this.edit) {
-            this.fetchedModelSnapshot = this.fetchedModel;
+            this.#fetchedModelSnapshot = this.fetchedModel;
         }
         this.edit = val;
     }
@@ -519,11 +519,11 @@ export class CardComponent implements OnInit, OnChanges {
     }
 
     public ngOnInit(): void {
-        this.userService.getCurrentUser().subscribe(user => {
+        this.#userService.getCurrentUser().subscribe(user => {
             this.user = user;
         });
 
-        this.routeData$.subscribe(data => {
+        this.#routeData$.subscribe(data => {
             this.showLogo.set(data.showLogo);
             this.showSlideshowRelatedCards.set(data.showSlideshowRelatedCards);
         });
@@ -543,7 +543,7 @@ export class CardComponent implements OnInit, OnChanges {
             // (An better alternative would be to create a new @Output that emits when model change)
             this.initCard();
         } else {
-            this.routeParams$.subscribe(params => {
+            this.#routeParams$.subscribe(params => {
                 this.loadingIndicator = true;
                 this.minimalLoadingWait = true;
                 setTimeout(() => {
@@ -567,23 +567,23 @@ export class CardComponent implements OnInit, OnChanges {
             });
         }
 
-        this.statisticService.recordDetail();
+        this.#statisticService.recordDetail();
     }
 
     protected toggleEdit(): void {
         if (!this.edit) {
-            this.fetchedModelSnapshot = this.fetchedModel;
+            this.#fetchedModelSnapshot = this.fetchedModel;
         }
         this.edit = !this.edit;
     }
 
     protected dropImage(selection: FileSelection): void {
         if (selection.valid.length + selection.invalid.length > 1) {
-            this.alertService.info("Veuillez déposer un seul fichier pour l'image de la fiche.", 5000);
+            this.#alertService.info("Veuillez déposer un seul fichier pour l'image de la fiche.", 5000);
             return;
         }
 
-        if (handleFileSizeErrors(selection, this.alertService)) {
+        if (handleFileSizeErrors(selection, this.#alertService)) {
             return;
         }
 
@@ -630,7 +630,7 @@ export class CardComponent implements OnInit, OnChanges {
                 this.imageSrcFull = srcFull;
             }
 
-            this.updateCollections();
+            this.#updateCollections();
 
             this.model.tags = onlyLeaves(this.model.tags!);
             this.model.materials = onlyLeaves(this.model.materials!);
@@ -640,7 +640,7 @@ export class CardComponent implements OnInit, OnChanges {
     }
 
     protected openCopyRelatedCardsDialog(card: CardQuery['card']): void {
-        this.assertFetchedCard(this.fetchedModel);
+        this.#assertFetchedCard(this.fetchedModel);
         let otherCards: CardQuery['card']['cards'] = [];
 
         this.cardService.getOne(card.id).subscribe({
@@ -651,15 +651,15 @@ export class CardComponent implements OnInit, OnChanges {
                 this.openRelatedCardsDialog(
                     cards => {
                         if (cards) {
-                            this.assertFetchedCard(this.fetchedModel);
+                            this.#assertFetchedCard(this.fetchedModel);
 
-                            this.linkService
+                            this.#linkService
                                 .linkMany(
                                     this.fetchedModel,
                                     cards.filter(_card => _card.id != card.id),
                                 )
                                 .subscribe(() => {
-                                    this.alertService.info('Liens créés');
+                                    this.#alertService.info('Liens créés');
                                 });
                         }
                     },
@@ -675,7 +675,7 @@ export class CardComponent implements OnInit, OnChanges {
                     },
                     cards => {
                         if (cards.length === 0) {
-                            this.alertService.info('Toutes les fiches sont déjà associées.');
+                            this.#alertService.info('Toutes les fiches sont déjà associées.');
                             return false;
                         }
                         return true;
@@ -692,14 +692,14 @@ export class CardComponent implements OnInit, OnChanges {
                 from(cards)
                     .pipe(
                         concatMap(card =>
-                            this.linkService.linkMany(
+                            this.#linkService.linkMany(
                                 card,
                                 cards.filter(_card => _card.id != card.id),
                             ),
                         ),
                     )
                     .subscribe({
-                        complete: () => this.alertService.info('Liens créés dans les autres fiches'),
+                        complete: () => this.#alertService.info('Liens créés dans les autres fiches'),
                     });
             },
             'Associer plusieurs fiches entre elles',
@@ -707,7 +707,7 @@ export class CardComponent implements OnInit, OnChanges {
             identity,
             cards => {
                 if (cards.length < 2) {
-                    this.alertService.info(
+                    this.#alertService.info(
                         'Au moins deux fiches doivent être associées pour utiliser cette fonctionnalité.',
                     );
                     return false;
@@ -752,7 +752,7 @@ export class CardComponent implements OnInit, OnChanges {
                     if (checkCards && !checkCards(_cardsInput)) {
                         return;
                     }
-                    this.dialog
+                    this.#dialog
                         .open<
                             LinkRelatedCardsDialogComponent,
                             LinkRelatedCardsDialogData,
@@ -772,7 +772,7 @@ export class CardComponent implements OnInit, OnChanges {
         }
     }
 
-    private updateCollections(): void {
+    #updateCollections(): void {
         if (!this.fetchedModel) {
             return;
         }
@@ -811,7 +811,7 @@ export class CardComponent implements OnInit, OnChanges {
     }
 
     public discardChanges(): void {
-        const snapshot = this.fetchedModelSnapshot;
+        const snapshot = this.#fetchedModelSnapshot;
         if (snapshot) {
             this.fetchedModel = snapshot;
             this.model = cardToCardInput(snapshot);
@@ -819,11 +819,11 @@ export class CardComponent implements OnInit, OnChanges {
         }
         this.imageData = '';
         this.edit = false;
-        this.fetchedModelSnapshot = null;
+        this.#fetchedModelSnapshot = null;
     }
 
     protected cancelEdit(): void {
-        this.dialog
+        this.#dialog
             .open<UnsavedChangesDialogComponent, undefined, UnsavedChangesDialogResult>(UnsavedChangesDialogComponent)
             .afterClosed()
             .subscribe(result => {
@@ -836,7 +836,7 @@ export class CardComponent implements OnInit, OnChanges {
     }
 
     public save(): Observable<boolean> {
-        if (!this.isFetchedCard(this.model)) {
+        if (!this.#isFetchedCard(this.model)) {
             return of(false);
         }
 
@@ -844,12 +844,12 @@ export class CardComponent implements OnInit, OnChanges {
             // The mutation only returns a few fields, not enough to show the saved card
             switchMap(card => this.cardService.getOne(card.id).pipe(last())),
             map(card => {
-                this.alertService.info('Mis à jour');
+                this.#alertService.info('Mis à jour');
                 this.fetchedModel = card;
                 this.model = cardToCardInput(card);
                 this.initCard();
                 this.edit = false;
-                this.fetchedModelSnapshot = null;
+                this.#fetchedModelSnapshot = null;
 
                 // Clear preview to show server image
                 this.imageData = '';
@@ -865,13 +865,13 @@ export class CardComponent implements OnInit, OnChanges {
 
     protected create(): void {
         this.cardService.create(this.model).subscribe(card => {
-            this.alertService.info('Créé');
-            this.router.navigate(['..', card.id], {relativeTo: this.route});
+            this.#alertService.info('Créé');
+            this.#router.navigate(['..', card.id], {relativeTo: this.#route});
         });
     }
 
     protected confirmDelete(): void {
-        this.alertService
+        this.#alertService
             .confirm(
                 'Supprimer cette fiche ?',
                 '<strong>Cette action est irréversible.</strong>',
@@ -881,40 +881,40 @@ export class CardComponent implements OnInit, OnChanges {
                 'filled',
             )
             .subscribe(confirmed => {
-                this.assertFetchedCard(this.fetchedModel);
+                this.#assertFetchedCard(this.fetchedModel);
 
                 if (confirmed) {
                     this.cardService.delete([this.fetchedModel]).subscribe(() => {
-                        this.alertService.info('Supprimé');
-                        this.router.navigateByUrl('/');
+                        this.#alertService.info('Supprimé');
+                        this.#router.navigateByUrl('/');
                     });
                 }
             });
     }
 
     protected suggestUpdate(): void {
-        this.assertFetchedCard(this.fetchedModel);
-        this.router.navigateByUrl('notification/new/' + this.fetchedModel.id);
+        this.#assertFetchedCard(this.fetchedModel);
+        this.#router.navigateByUrl('notification/new/' + this.fetchedModel.id);
     }
 
     protected suggestDeletion(): void {
-        this.assertFetchedCard(this.fetchedModel);
-        this.changeService.suggestDeletion(this.fetchedModel).subscribe(() => {
-            this.router.navigateByUrl('notification');
+        this.#assertFetchedCard(this.fetchedModel);
+        this.#changeService.suggestDeletion(this.fetchedModel).subscribe(() => {
+            this.#router.navigateByUrl('notification');
         });
     }
 
     protected suggestCreation(): void {
-        this.assertFetchedCard(this.fetchedModel);
-        this.changeService.suggestCreation(this.fetchedModel).subscribe(() => {
-            this.router.navigateByUrl('notification');
+        this.#assertFetchedCard(this.fetchedModel);
+        this.#changeService.suggestCreation(this.fetchedModel).subscribe(() => {
+            this.#router.navigateByUrl('notification');
         });
     }
 
     protected linkToCollection(): void {
-        this.assertFetchedCard(this.fetchedModel);
+        this.#assertFetchedCard(this.fetchedModel);
 
-        this.dialog
+        this.#dialog
             .open<CollectionSelectorComponent, CollectionSelectorData, CollectionSelectorResult>(
                 CollectionSelectorComponent,
                 {
@@ -926,21 +926,21 @@ export class CardComponent implements OnInit, OnChanges {
             )
             .afterClosed()
             .subscribe(() => {
-                this.assertFetchedCard(this.fetchedModel);
+                this.#assertFetchedCard(this.fetchedModel);
 
                 this.cardService.getOne(this.fetchedModel.id).subscribe(result => {
-                    this.assertFetchedCard(this.fetchedModel);
+                    this.#assertFetchedCard(this.fetchedModel);
                     this.fetchedModel = {
                         ...this.fetchedModel,
                         collections: [...result.collections],
                     };
-                    this.updateCollections();
+                    this.#updateCollections();
                 });
             });
     }
 
     protected complete(): void {
-        this.dialog
+        this.#dialog
             .open<CardSelectorComponent, never, CardsQuery['cards']['items'][0]>(CardSelectorComponent, {
                 width: '400px',
                 position: {
@@ -952,7 +952,7 @@ export class CardComponent implements OnInit, OnChanges {
             })
             .afterClosed()
             .subscribe(selection => {
-                this.assertFetchedCard(this.fetchedModel);
+                this.#assertFetchedCard(this.fetchedModel);
 
                 if (selection) {
                     this.fetchedModel = {
@@ -1010,11 +1010,11 @@ export class CardComponent implements OnInit, OnChanges {
         }, 1);
     }
 
-    private isFetchedCard(card: CardQuery['card'] | CardInput): card is CardQuery['card'] {
+    #isFetchedCard(card: CardQuery['card'] | CardInput): card is CardQuery['card'] {
         return '__typename' in card;
     }
 
-    private assertFetchedCard(card: CardQuery['card'] | null): asserts card is CardQuery['card'] {
+    #assertFetchedCard(card: CardQuery['card'] | null): asserts card is CardQuery['card'] {
         if (!card) {
             throw new Error(
                 'This should only be called with card fetched from DB. There is a logic error that allow user to try to do something that is impossible. A button should be hidden ?',

@@ -91,11 +91,11 @@ export class ThesaurusComponent<
         any
     >,
 > implements OnInit {
-    private readonly dialog = inject(MatDialog);
-    private readonly router = inject(Router);
-    private readonly hierarchicSelectorDialogService = inject(NaturalHierarchicSelectorDialogService);
+    readonly #dialog = inject(MatDialog);
+    readonly #router = inject(Router);
+    readonly #hierarchicSelectorDialogService = inject(NaturalHierarchicSelectorDialogService);
 
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
 
     /**
      * Reference to autocomplete
@@ -190,50 +190,50 @@ export class ThesaurusComponent<
     /**
      * Cache to init search watching only once
      */
-    private resultsCache!: Observable<any>;
+    #resultsCache!: Observable<any>;
 
     /**
      * Default page size
      */
-    private pageSize = 30;
+    #pageSize = 30;
 
     /**
      * Query variables manger
      */
-    private readonly variablesManager = new NaturalQueryVariablesManager();
+    readonly #variablesManager = new NaturalQueryVariablesManager();
 
     /**
      * Prevent bug opening twice hierarchic dialog on ff
      */
-    private lockOpenDialog!: boolean;
+    #lockOpenDialog!: boolean;
 
-    private readonly formChange$ = this.formControl.valueChanges.pipe(
+    readonly #formChange$ = this.formControl.valueChanges.pipe(
         takeUntilDestroyed(),
         distinctUntilChanged(),
         filter(val => typeof val === 'string'),
         debounceTime(300),
     );
 
-    private _model: ThesaurusModel | ThesaurusModel[] | null | undefined = null;
+    #model: ThesaurusModel | ThesaurusModel[] | null | undefined = null;
 
     @Input({required: true})
     public set model(val: ThesaurusModel | ThesaurusModel[] | null | undefined) {
-        this._model = val;
-        this.convertModel();
+        this.#model = val;
+        this.#convertModel();
     }
 
     public ngOnInit(): void {
-        this.convertModel();
+        this.#convertModel();
 
-        this.variablesManager.set('pagination', {pagination: {pageIndex: 0, pageSize: this.pageSize}});
+        this.#variablesManager.set('pagination', {pagination: {pageIndex: 0, pageSize: this.#pageSize}});
 
-        this.formChange$.subscribe(val => {
+        this.#formChange$.subscribe(val => {
             if (this.matchFromStartAutocomplete() && val.length <= this.matchFromStartAutocompleteMaxLength()) {
-                this.variablesManager.set('search', {
+                this.#variablesManager.set('search', {
                     filter: {groups: [{conditions: [{name: {like: {value: `${val}%`}}}]}]},
                 });
             } else {
-                this.variablesManager.set('search', {
+                this.#variablesManager.set('search', {
                     filter: {groups: [{conditions: [{custom: {search: {value: val}}}]}]},
                 });
             }
@@ -246,7 +246,7 @@ export class ThesaurusComponent<
             return;
         }
 
-        this.dialog.open(previewComponent, {
+        this.#dialog.open(previewComponent, {
             width: '800px',
             data: {item},
         });
@@ -267,15 +267,15 @@ export class ThesaurusComponent<
         /**
          * Start search only once
          */
-        if (this.resultsCache) {
+        if (this.#resultsCache) {
             return;
         }
 
-        this.resultsCache = this.service().watchAll(this.variablesManager).pipe(takeUntilDestroyed(this.destroyRef));
+        this.#resultsCache = this.service().watchAll(this.#variablesManager).pipe(takeUntilDestroyed(this.#destroyRef));
 
-        this.resultsCache.subscribe(data => {
+        this.#resultsCache.subscribe(data => {
             const nbTotal = data.length;
-            const nbListed = Math.min(data.length, this.pageSize);
+            const nbListed = Math.min(data.length, this.#pageSize);
             this.moreNbItems = nbTotal - nbListed;
             this.suggestions = data.items.filter(
                 (item: ThesaurusModel) => !this.items.some(term => term.name === item.name),
@@ -284,18 +284,18 @@ export class ThesaurusComponent<
     }
 
     protected openDialog(): void {
-        if (this.lockOpenDialog) {
+        if (this.#lockOpenDialog) {
             return;
         }
 
-        this.lockOpenDialog = true;
+        this.#lockOpenDialog = true;
 
         const hierarchicSelectorConfig = this.hierarchicSelectorConfig();
         if (this.readonly() || !hierarchicSelectorConfig) {
             return;
         }
 
-        const selectAtKey = this.getSelectKey();
+        const selectAtKey = this.#getSelectKey();
 
         if (!selectAtKey) {
             return;
@@ -317,11 +317,11 @@ export class ThesaurusComponent<
             restoreFocus: false,
         };
 
-        this.hierarchicSelectorDialogService
+        this.#hierarchicSelectorDialogService
             .open(hierarchicConfig, dialogFocus)
             .afterClosed()
             .subscribe(result => {
-                this.lockOpenDialog = false;
+                this.#lockOpenDialog = false;
                 if (result?.hierarchicSelection) {
                     // Find the only selection amongst all possible keys
                     const keyWithSelection = Object.keys(result.hierarchicSelection).find(
@@ -331,9 +331,9 @@ export class ThesaurusComponent<
 
                     if (this.multiple()) {
                         this.items = selection;
-                        this.notifyModel();
+                        this.#notifyModel();
                     } else {
-                        this.addTerm(selection[0]);
+                        this.#addTerm(selection[0]);
                     }
                 }
             });
@@ -343,7 +343,7 @@ export class ThesaurusComponent<
         const index = this.items.findIndex(item => item.name === term.name);
         if (index >= 0) {
             this.items.splice(index, 1);
-            this.notifyModel();
+            this.#notifyModel();
         }
     }
 
@@ -355,7 +355,7 @@ export class ThesaurusComponent<
     protected onEnter(): void {
         const inputValue = this.thesaurusInput().nativeElement.value;
         if (inputValue && this.allowFreeText()) {
-            this.addTerm({name: inputValue});
+            this.#addTerm({name: inputValue});
         }
     }
 
@@ -363,10 +363,10 @@ export class ThesaurusComponent<
      * When click or keypress enter on a suggestion
      */
     protected selectSuggestion(event: MatAutocompleteSelectedEvent): void {
-        this.addTerm(event.option.value);
+        this.#addTerm(event.option.value);
     }
 
-    private getSelectKey(): string {
+    #getSelectKey(): string {
         const hierarchicSelectorConfig = this.hierarchicSelectorConfig();
         if (!hierarchicSelectorConfig) {
             return '';
@@ -380,7 +380,7 @@ export class ThesaurusComponent<
      * The elements are kept unique within the list.
      * Always close the panel (without resetting results)
      */
-    private addTerm(term: ThesaurusModel): void {
+    #addTerm(term: ThesaurusModel): void {
         this.autocomplete().closePanel();
         const indexOf = this.items.findIndex(item => item.name === term.name);
         if (term && indexOf === -1) {
@@ -388,12 +388,12 @@ export class ThesaurusComponent<
                 this.items.length = 0;
             }
             this.items.push(clone(term)); // clone to get rid of readonly
-            this.notifyModel();
+            this.#notifyModel();
         }
         this.thesaurusInput().nativeElement.value = '';
     }
 
-    private notifyModel(): void {
+    #notifyModel(): void {
         const multiple = this.multiple();
         const allowFreeText = this.allowFreeText();
         if (multiple && allowFreeText) {
@@ -411,14 +411,14 @@ export class ThesaurusComponent<
      * Convert [{name: 'Yippi Kay yay'}] to ['Yippi Kay yay'].
      * Affects the original object
      */
-    private convertModel(): void {
+    #convertModel(): void {
         const multiple = this.multiple();
-        if (!multiple && isObject(this._model)) {
-            this.items = [this._model as ThesaurusModel];
-            this.notifyModel();
-        } else if (multiple && Array.isArray(this._model)) {
-            this.items = clone(this._model); // clone to get rid of readonly
-            this.notifyModel();
+        if (!multiple && isObject(this.#model)) {
+            this.items = [this.#model as ThesaurusModel];
+            this.#notifyModel();
+        } else if (multiple && Array.isArray(this.#model)) {
+            this.items = clone(this.#model); // clone to get rid of readonly
+            this.#notifyModel();
         }
     }
 
@@ -456,6 +456,6 @@ export class ThesaurusComponent<
 
         const naturalSearchSelections: NaturalSearchSelections = [[{field, condition: {have: {values: [item.id]}}}]];
         const ns = JSON.stringify(toUrl(naturalSearchSelections));
-        this.router.navigate(['/home', {ns}]);
+        this.#router.navigate(['/home', {ns}]);
     }
 }

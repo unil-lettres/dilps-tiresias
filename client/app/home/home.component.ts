@@ -112,13 +112,13 @@ export class HomeComponent implements OnInit {
     protected readonly router = inject(Router);
     protected readonly userService = inject(UserService);
     protected readonly networkActivityService = inject(NetworkActivityService);
-    private readonly snackBar = inject(MatSnackBar);
-    private readonly document = inject(DOCUMENT);
-    private readonly alertService = inject(AlertService);
-    private readonly dialog = inject(MatDialog);
-    private readonly cardService = inject(CardService);
+    readonly #snackBar = inject(MatSnackBar);
+    readonly #document = inject(DOCUMENT);
+    readonly #alertService = inject(AlertService);
+    readonly #dialog = inject(MatDialog);
+    readonly #cardService = inject(CardService);
     protected readonly site = inject(SITE);
-    private readonly routeReuse = inject(RouteReuseStrategy) as AppRouteReuseStrategy;
+    readonly #routeReuse = inject(RouteReuseStrategy) as AppRouteReuseStrategy;
     protected readonly Site = Site;
     protected readonly environmentBadge = environmentBadge;
     protected readonly UserRole = UserRole;
@@ -126,15 +126,15 @@ export class HomeComponent implements OnInit {
     protected user: ViewerQuery['viewer'] | null = null;
     protected nav = 1;
     protected progress: number | null = null;
-    private uploaded = 0;
+    #uploaded = 0;
     protected readonly maxFileSize = UPLOAD_CONFIG.MAX_FILE_SIZE;
 
-    private readonly routerEvents$ = this.router.events.pipe(
+    readonly #routerEvents$ = this.router.events.pipe(
         takeUntilDestroyed(),
         filter(event => event instanceof NavigationEnd),
     );
 
-    private readonly currentUrl = toSignal(
+    readonly #currentUrl = toSignal(
         this.router.events.pipe(
             takeUntilDestroyed(),
             filter(event => event instanceof NavigationEnd),
@@ -146,7 +146,7 @@ export class HomeComponent implements OnInit {
     /**
      * The URL of the last page of a section of the menu, from where the current card was opened, eg: a collection
      */
-    private readonly cardOrigin = toSignal(
+    readonly #cardOrigin = toSignal(
         this.router.events.pipe(
             takeUntilDestroyed(),
             filter(event => event instanceof NavigationEnd),
@@ -163,24 +163,24 @@ export class HomeComponent implements OnInit {
         {initialValue: null},
     );
 
-    protected readonly activeSection = computed(() => sectionOf(this.currentUrl() ?? '', this.cardOrigin()));
+    protected readonly activeSection = computed(() => sectionOf(this.#currentUrl() ?? '', this.#cardOrigin()));
 
     /**
      * Going back from the card to the page from where it was opened, as it was left
      */
-    private readonly cardOriginLink = computed(() => this.router.parseUrl(this.cardOrigin() ?? '/home'));
+    readonly #cardOriginLink = computed(() => this.router.parseUrl(this.#cardOrigin() ?? '/home'));
 
     /**
      * The link of a section of the menu, which goes back from a card to the page from where it was opened
      */
     protected sectionLink(section: Section): string | UrlTree {
-        return isCard(this.currentUrl() ?? '') && this.activeSection() === section
-            ? this.cardOriginLink()
+        return isCard(this.#currentUrl() ?? '') && this.activeSection() === section
+            ? this.#cardOriginLink()
             : '/' + section;
     }
 
     protected readonly isThesaurusActive = computed(() => {
-        const url = this.currentUrl() ?? '';
+        const url = this.#currentUrl() ?? '';
         return [
             '/institution',
             '/artist',
@@ -194,11 +194,11 @@ export class HomeComponent implements OnInit {
     });
 
     protected readonly isAdminActive = computed(() => {
-        const url = this.currentUrl() ?? '';
+        const url = this.#currentUrl() ?? '';
         return ['/user', '/news', '/statistic'].some(path => url.startsWith(path));
     });
 
-    private readonly routeFirstChildParams$ = this.route.firstChild?.params.pipe(takeUntilDestroyed());
+    readonly #routeFirstChildParams$ = this.route.firstChild?.params.pipe(takeUntilDestroyed());
 
     public constructor() {
         this.networkActivityService.clearErrors();
@@ -210,7 +210,7 @@ export class HomeComponent implements OnInit {
         });
 
         // Hide or show the navigation menu if nav=[0,1] in query string params.
-        this.routeFirstChildParams$?.subscribe(params => {
+        this.#routeFirstChildParams$?.subscribe(params => {
             if (params.nav && /^[01]$/.test(params.nav)) {
                 this.nav = +params.nav;
             }
@@ -218,18 +218,18 @@ export class HomeComponent implements OnInit {
 
         // When navigating, scroll to top for each scrollable elements to avoid
         // having the previous "page"'s scroll position.
-        this.routerEvents$.subscribe(() => {
-            this.document.querySelectorAll('.mat-sidenav-content, .scrollable').forEach(i => i.scroll({top: 0}));
+        this.#routerEvents$.subscribe(() => {
+            this.#document.querySelectorAll('.mat-sidenav-content, .scrollable').forEach(i => i.scroll({top: 0}));
         });
 
         // Welcome dialog would be shown to visitors once per session
         if (this.userService.hasTempAccess() && sessionStorage.getItem('welcomed') !== 'true') {
-            this.showWelcome();
+            this.#showWelcome();
         }
     }
 
     protected uploadImages(selection: FileSelection): void {
-        handleFileSizeErrors(selection, this.alertService);
+        handleFileSizeErrors(selection, this.#alertService);
 
         const files = selection.valid;
         const excel = files.find(isExcel);
@@ -245,14 +245,14 @@ export class HomeComponent implements OnInit {
 
     protected uploadImagesOnly(files: File[]): void {
         const inputs = files.map(file => {
-            const card = this.cardService.getDefaultForServer();
+            const card = this.#cardService.getDefaultForServer();
             card.file = file;
 
             return card;
         });
 
         const requireCollection = this.site === Site.Tiresias;
-        const collection$ = requireCollection ? this.selectCollection() : of(undefined);
+        const collection$ = requireCollection ? this.#selectCollection() : of(undefined);
         collection$.subscribe(collection => {
             // Don't do anything if don't have a required collection
             if (requireCollection && !collection) {
@@ -267,22 +267,22 @@ export class HomeComponent implements OnInit {
             let errors = 0;
 
             this.progress = 0;
-            this.snackBar.open("L'upload est en cours, ne fermez pas votre navigateur", 'Compris', {
+            this.#snackBar.open("L'upload est en cours, ne fermez pas votre navigateur", 'Compris', {
                 duration: 10000,
             });
 
             of(...inputs)
                 .pipe(
                     concatMap(input => {
-                        return this.cardService.createWithCollection(input, collection).pipe(
+                        return this.#cardService.createWithCollection(input, collection).pipe(
                             catchError(() => {
                                 errors++;
 
                                 return EMPTY;
                             }),
                             tap(() => {
-                                this.uploaded++;
-                                this.progress = (this.uploaded / total) * 100;
+                                this.#uploaded++;
+                                this.progress = (this.#uploaded / total) * 100;
                             }),
                         );
                     }),
@@ -295,17 +295,17 @@ export class HomeComponent implements OnInit {
                                 total +
                                 ' images ont été uploadées. Voir détail dans la pastille en bas à gauche';
 
-                            this.snackBar.open(message, 'Compris', {
+                            this.#snackBar.open(message, 'Compris', {
                                 duration: 15000,
                                 panelClass: ['snackbar-error'],
                             });
                         } else {
-                            this.alertService.info("L'upload est terminé");
+                            this.#alertService.info("L'upload est terminé");
                         }
 
                         this.progress = null;
-                        this.uploaded = 0;
-                        this.redirectAfterCreation(collection); // we want it before upload has ended
+                        this.#uploaded = 0;
+                        this.#redirectAfterCreation(collection); // we want it before upload has ended
                     }),
                 )
                 .subscribe();
@@ -313,24 +313,24 @@ export class HomeComponent implements OnInit {
     }
 
     protected uploadImagesAndExcel(excel: File, images: File[]): void {
-        this.selectCollection().subscribe(collection => {
-            this.cardService.createWithExcel(excel, images, collection!).subscribe(() => {
-                this.redirectAfterCreation(collection);
+        this.#selectCollection().subscribe(collection => {
+            this.#cardService.createWithExcel(excel, images, collection!).subscribe(() => {
+                this.#redirectAfterCreation(collection);
             });
         });
     }
 
-    private redirectAfterCreation(collection?: CollectionSelectorResult): void {
+    #redirectAfterCreation(collection?: CollectionSelectorResult): void {
         const url = collection ? 'my-collection/' + collection.id : 'my-collection/my-cards';
         this.router.navigateByUrl('/empty', {skipLocationChange: true}).then(() => {
             this.router.navigateByUrl(url).then(() => {
-                this.routeReuse.clearDetachedRoutes();
+                this.#routeReuse.clearDetachedRoutes();
             });
         });
     }
 
-    private selectCollection(): Observable<CollectionSelectorResult | undefined> {
-        return this.dialog
+    #selectCollection(): Observable<CollectionSelectorResult | undefined> {
+        return this.#dialog
             .open<CollectionSelectorComponent, CollectionSelectorData, CollectionSelectorResult>(
                 CollectionSelectorComponent,
                 {
@@ -343,7 +343,7 @@ export class HomeComponent implements OnInit {
 
     protected editUser(): void {
         this.userService.getCurrentUser().subscribe(user => {
-            this.dialog.open(UserComponent, {
+            this.#dialog.open(UserComponent, {
                 width: '800px',
                 data: {item: {...user, isSelf: true}},
             });
@@ -352,7 +352,7 @@ export class HomeComponent implements OnInit {
 
     protected editUserSubscriptions(): void {
         this.userService.getCurrentUser().subscribe(user => {
-            this.dialog.open(UserComponent, {
+            this.#dialog.open(UserComponent, {
                 width: '800px',
                 data: {item: {...user, isSelf: true, initialView: 'collections'}},
             });
@@ -375,8 +375,8 @@ export class HomeComponent implements OnInit {
         return applicableRoles.includes(this.user!.role);
     }
 
-    private showWelcome(): void {
-        this.dialog
+    #showWelcome(): void {
+        this.#dialog
             .open(WelcomeComponent, {maxWidth: 500})
             .afterClosed()
             .subscribe(login => {
@@ -389,11 +389,11 @@ export class HomeComponent implements OnInit {
     }
 
     protected openImportTemplateDialog(): void {
-        this.dialog.open(ImportTemplateDialogComponent, {maxWidth: 520});
+        this.#dialog.open(ImportTemplateDialogComponent, {maxWidth: 520});
     }
 
     protected openErrorsDialog(): void {
-        this.dialog
+        this.#dialog
             .open(ErrorsDialogComponent, {
                 data: this.networkActivityService.errors(),
             })
@@ -406,7 +406,7 @@ export class HomeComponent implements OnInit {
     }
 
     protected mailto(): void {
-        this.document.location.href = 'mailto:' + this.contact();
+        this.#document.location.href = 'mailto:' + this.contact();
     }
 
     protected contact(): string {

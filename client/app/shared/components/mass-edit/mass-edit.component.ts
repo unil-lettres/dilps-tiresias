@@ -18,7 +18,7 @@ import {NgTemplateOutlet} from '@angular/common';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MassEditComponent {
-    private readonly cardService = inject(CardService);
+    readonly #cardService = inject(CardService);
     protected readonly data = inject<Literal>(MAT_DIALOG_DATA);
 
     protected readonly card: CardInput;
@@ -33,7 +33,7 @@ export class MassEditComponent {
     protected readonly CardService = CardService;
 
     public constructor() {
-        const cardService = this.cardService;
+        const cardService = this.#cardService;
         const data = this.data;
 
         if (data?.changeable?.length || data?.unchangeable?.length) {

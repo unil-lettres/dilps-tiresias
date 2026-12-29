@@ -54,11 +54,11 @@ type GalleryModel = CardsQuery['cards']['items'][0] & ModelAttributes;
     },
 })
 export class ViewGridComponent implements OnInit, ViewInterface {
-    private readonly router = inject(Router);
-    private readonly document = inject(DOCUMENT);
-    private readonly route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
+    readonly #document = inject(DOCUMENT);
+    readonly #route = inject(ActivatedRoute);
 
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
 
     /**
      * Only used to help typescript understand the generic type of <natural-gallery>
@@ -113,31 +113,31 @@ export class ViewGridComponent implements OnInit, ViewInterface {
     /**
      * Vertical scroll position cache
      */
-    private scrollTop = 0;
+    #scrollTop = 0;
 
     /**
      * Flag to prevent scroll restoration after gallery clear
      */
-    private preventScrollRestoration = false;
+    #preventScrollRestoration = false;
 
     /**
      * Row height of thumbnails in grid
      */
-    private thumbnailHeight = 300;
+    #thumbnailHeight = 300;
 
     /**
      * Lightbox image dimension
      */
-    private enlargedHeight = 2000;
-    private originalHistoricIcon: HTMLElement | null = null;
-    private currentHasHistoricImages = false;
+    #enlargedHeight = 2000;
+    #originalHistoricIcon: HTMLElement | null = null;
+    #currentHasHistoricImages = false;
 
     /**
      * Signal indicating that we are clearing the gallery and results are not yet loaded
      */
     protected readonly isClearing = signal(false);
 
-    private readonly routerEvents$ = this.router.events.pipe(
+    readonly #routerEvents$ = this.#router.events.pipe(
         takeUntilDestroyed(),
         filter(event => event instanceof NavigationEnd),
     );
@@ -145,7 +145,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
     protected options: NaturalGalleryOptions = {
         gap: 5,
         labelVisibility: LabelVisibility.ALWAYS,
-        rowHeight: this.thumbnailHeight,
+        rowHeight: this.#thumbnailHeight,
         activable: true,
         selectable: true,
         selectionMode: true,
@@ -195,7 +195,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
                     name: 'historic-icon',
                     order: 7,
                     isButton: false,
-                    html: this.getHistoricIcon(35)?.outerHTML || '',
+                    html: this.#getHistoricIcon(35)?.outerHTML || '',
                     onInit: (el: HTMLElement, pswp: any) => {
                         const updateVisibility = (): void => {
                             const card = pswp.currSlide?.data.item.model;
@@ -214,7 +214,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
         },
     };
 
-    private lastCollectionId = 0;
+    #lastCollectionId = 0;
 
     public constructor() {
         this.options.labelVisibility =
@@ -225,14 +225,14 @@ export class ViewGridComponent implements OnInit, ViewInterface {
             const offset = this.paginationOffset();
             if (offset === null) {
                 this.isClearing.set(true);
-                this.gallery()?.gallery.then(gallery => this.clear(gallery));
+                this.gallery()?.gallery.then(gallery => this.#clear(gallery));
             }
         });
     }
 
-    private clear(gallery: Natural<GalleryModel>): void {
+    #clear(gallery: Natural<GalleryModel>): void {
         if (gallery.collection.length > 0) {
-            this.currentHasHistoricImages = false;
+            this.#currentHasHistoricImages = false;
 
             // The lightbox would show and look for images that are gone. It cannot be closed while it opens, and then
             // looks for the images around the opened one
@@ -250,14 +250,14 @@ export class ViewGridComponent implements OnInit, ViewInterface {
 
             // Scroll to top and prevent restoration
             this.scrollable().scrollTop = 0;
-            this.preventScrollRestoration = true;
-            this.scrollTop = 0;
+            this.#preventScrollRestoration = true;
+            this.#scrollTop = 0;
         }
     }
 
     public ngOnInit(): void {
         this.dataSource()
-            .internalDataObservable.pipe(takeUntilDestroyed(this.destroyRef))
+            .internalDataObservable.pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(result => {
                 const gallery = this.gallery();
                 if (!gallery || !result) {
@@ -279,7 +279,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
                     // eg: when the new search came before the gallery asked for more. Then clear it now, and it
                     // will ask for its first items itself, with the offset 0
                     if (result.offset === null && gallery.collection.length > 0) {
-                        this.clear(gallery);
+                        this.#clear(gallery);
 
                         return;
                     }
@@ -287,41 +287,41 @@ export class ViewGridComponent implements OnInit, ViewInterface {
                     if (result.items.length > 0) {
                         const hasHistoric = result.items.some(card => card.showHistoric);
                         if (hasHistoric) {
-                            this.currentHasHistoricImages = true;
+                            this.#currentHasHistoricImages = true;
                         }
-                        gallery.addItems(this.formatImages(result.items));
+                        gallery.addItems(this.#formatImages(result.items));
 
                         this.hasMoreItems.set(gallery.collection.length < result.length);
 
                         // Allow scroll restoration after items are added
                         setTimeout(() => {
-                            this.preventScrollRestoration = false;
+                            this.#preventScrollRestoration = false;
                         }, 200);
                     }
                 });
 
-                this.contentChange.emit({total: result.length, hasHistoric: this.currentHasHistoricImages});
+                this.contentChange.emit({total: result.length, hasHistoric: this.#currentHasHistoricImages});
             });
 
         // Cache the scroll position. The scrollable outlives this component,
         // so stop listening when destroyed.
         fromEvent(this.scrollable(), 'scroll')
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(() => {
                 const scroll = this.scrollable().scrollTop;
                 if (scroll > 0) {
-                    this.scrollTop = scroll;
+                    this.#scrollTop = scroll;
                 }
             });
 
         // Restore scroll when component is retrieved from reuse strategy
-        this.routerEvents$.subscribe(() => {
-            const restoreScroll = this.lastCollectionId === this.route.snapshot?.data?.collection?.id;
-            this.lastCollectionId = this.route.snapshot?.data?.collection?.id;
+        this.#routerEvents$.subscribe(() => {
+            const restoreScroll = this.#lastCollectionId === this.#route.snapshot?.data?.collection?.id;
+            this.#lastCollectionId = this.#route.snapshot?.data?.collection?.id;
 
             setTimeout(() => {
-                if (restoreScroll && !this.preventScrollRestoration) {
-                    this.scrollable().scrollTop = this.scrollTop;
+                if (restoreScroll && !this.#preventScrollRestoration) {
+                    this.scrollable().scrollTop = this.#scrollTop;
                 }
             }, 200);
         });
@@ -336,7 +336,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
     }
 
     protected activate(item: GalleryModel): void {
-        this.router.navigate(['card', item.id]);
+        this.#router.navigate(['card', item.id]);
     }
 
     protected selectAll(event: Event): void {
@@ -359,10 +359,10 @@ export class ViewGridComponent implements OnInit, ViewInterface {
         this.gallery()?.gallery.then(gallery => gallery.setSelectionModeActive(false));
     }
 
-    private formatImages(cards: CardsQuery['cards']['items'][0][]): GalleryModel[] {
+    #formatImages(cards: CardsQuery['cards']['items'][0][]): GalleryModel[] {
         return cards.map(card => {
-            const cardWithThumb = CardService.formatImage(card, this.thumbnailHeight);
-            const cardWithBig = CardService.formatImage(card, this.enlargedHeight);
+            const cardWithThumb = CardService.formatImage(card, this.#thumbnailHeight);
+            const cardWithBig = CardService.formatImage(card, this.#enlargedHeight);
 
             const thumb = {
                 thumbnailSrc: cardWithThumb.src,
@@ -411,7 +411,7 @@ export class ViewGridComponent implements OnInit, ViewInterface {
             return;
         }
 
-        const icon = this.getHistoricIcon();
+        const icon = this.#getHistoricIcon();
         if (icon) {
             const caption = item.rootElement?.querySelector('figcaption button');
             caption?.classList.add('historic');
@@ -419,16 +419,16 @@ export class ViewGridComponent implements OnInit, ViewInterface {
         }
     }
 
-    private getHistoricIcon(heightPx?: number): HTMLElement | null {
-        if (!this.originalHistoricIcon) {
-            this.originalHistoricIcon = this.document.querySelector('#original-historic-icon');
+    #getHistoricIcon(heightPx?: number): HTMLElement | null {
+        if (!this.#originalHistoricIcon) {
+            this.#originalHistoricIcon = this.#document.querySelector('#original-historic-icon');
         }
 
-        if (!this.originalHistoricIcon) {
+        if (!this.#originalHistoricIcon) {
             return null;
         }
 
-        const duplicatedIcon = this.originalHistoricIcon.cloneNode(true) as HTMLElement;
+        const duplicatedIcon = this.#originalHistoricIcon.cloneNode(true) as HTMLElement;
         duplicatedIcon.removeAttribute('id');
 
         if (heightPx) {

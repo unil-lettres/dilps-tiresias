@@ -22,7 +22,7 @@ export class AddressService {
     /**
      * Binds gmap semantic with string we should retrieve
      */
-    private config: Config = {
+    #config: Config = {
         route: 'long_name',
         street_number: 'short_name',
         postal_code: 'short_name',
@@ -31,12 +31,12 @@ export class AddressService {
     };
 
     public buildAddress(place: PlaceModel, withLatLon = true): Address {
-        const tmpGAddress: Record<string, string> = mapValues(this.config, () => '');
+        const tmpGAddress: Record<string, string> = mapValues(this.#config, () => '');
 
         place.address_components?.forEach(addressComponent => {
             const addressType = addressComponent.types[0];
-            if (this.config[addressType] !== undefined) {
-                tmpGAddress[addressType] = addressComponent[this.config[addressType]];
+            if (this.#config[addressType] !== undefined) {
+                tmpGAddress[addressType] = addressComponent[this.#config[addressType]];
             }
         });
 

@@ -48,11 +48,11 @@ export class TypeLocationComponent implements DropdownComponent {
         });
 
         this.form.valueChanges.subscribe(() => {
-            this.renderedValue.next(this.getRenderedValue());
+            this.renderedValue.next(this.#getRenderedValue());
         });
 
-        this.initValidators();
-        this.reloadCondition(data.condition);
+        this.#initValidators();
+        this.#reloadCondition(data.condition);
     }
 
     public getCondition(): FilterGroupConditionField {
@@ -81,7 +81,7 @@ export class TypeLocationComponent implements DropdownComponent {
         }
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         const value: LocationOperatorString = {
             longitude: null!,
             latitude: null!,
@@ -102,7 +102,7 @@ export class TypeLocationComponent implements DropdownComponent {
         this.form.setValue(value);
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         this.longitudeCtrl.setValidators([Validators.required, Validators.min(-180), Validators.max(180)]);
 
         this.latitudeCtrl.setValidators([Validators.required, Validators.min(-90), Validators.max(90)]);
@@ -110,7 +110,7 @@ export class TypeLocationComponent implements DropdownComponent {
         this.distanceCtrl.setValidators([Validators.required, Validators.min(1)]);
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         if (this.longitudeCtrl.value && this.latitudeCtrl.value && this.distanceCtrl.value) {
             let distance = this.distanceCtrl.value;
             let unit = 'm';

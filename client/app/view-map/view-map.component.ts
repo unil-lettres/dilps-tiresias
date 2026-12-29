@@ -66,10 +66,10 @@ export function isLocated(card: Card): boolean {
 })
 export class ViewMapComponent {
     protected readonly mapApiService = inject(MapApiService);
-    private readonly ngZone = inject(NgZone);
-    private readonly site = inject(SITE);
+    readonly #ngZone = inject(NgZone);
+    readonly #site = inject(SITE);
 
-    private readonly dialogRef = inject<MatDialogRef<ViewMapComponent, Location>>(MatDialogRef);
+    readonly #dialogRef = inject<MatDialogRef<ViewMapComponent, Location>>(MatDialogRef);
     protected readonly cards = inject<ViewMapData>(MAT_DIALOG_DATA).cards;
     protected readonly locatedCount = this.cards.filter(isLocated).length;
 
@@ -83,7 +83,7 @@ export class ViewMapComponent {
     };
     protected markers: Marker[] | null = null;
     protected readonly mapOptions: google.maps.MapOptions = {
-        mapTypeId: this.site === Site.Dilps ? 'roadmap' : 'satellite',
+        mapTypeId: this.#site === Site.Dilps ? 'roadmap' : 'satellite',
         disableDefaultUI: true,
         zoomControl: true,
         scrollwheel: true,
@@ -95,7 +95,7 @@ export class ViewMapComponent {
     public constructor() {
         this.mapApiService.loaded.subscribe(() => {
             this.markers = this.convertIntoMarkers(this.cards);
-            this.updateBounds(this.markers);
+            this.#updateBounds(this.markers);
         });
     }
 
@@ -141,15 +141,15 @@ export class ViewMapComponent {
             return;
         }
 
-        this.ngZone.run(() => {
-            this.dialogRef.close({
+        this.#ngZone.run(() => {
+            this.#dialogRef.close({
                 longitude: marker.longitude,
                 latitude: marker.latitude,
             });
         });
     }
 
-    private updateBounds(markers: Marker[]): void {
+    #updateBounds(markers: Marker[]): void {
         const bounds = new google.maps.LatLngBounds();
         markers.forEach(marker => {
             bounds.extend({lat: marker.latitude, lng: marker.longitude});

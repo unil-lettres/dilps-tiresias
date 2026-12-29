@@ -141,14 +141,14 @@ export class ListComponent
     extends NaturalAbstractList<CardService>
     implements OnInit, AfterViewInit, ReusableRouteStatus
 {
-    private readonly collectionService = inject(CollectionService);
-    private readonly userService = inject(UserService);
-    private readonly dialog = inject(MatDialog);
-    private readonly statisticService = inject(StatisticService);
-    private readonly changeService = inject(ChangeService);
-    private readonly domainService = inject(DomainService);
-    private readonly progressService = inject(ProgressService);
-    private readonly alert = inject(AlertService);
+    readonly #collectionService = inject(CollectionService);
+    readonly #userService = inject(UserService);
+    readonly #dialog = inject(MatDialog);
+    readonly #statisticService = inject(StatisticService);
+    readonly #changeService = inject(ChangeService);
+    readonly #domainService = inject(DomainService);
+    readonly #progressService = inject(ProgressService);
+    readonly #alert = inject(AlertService);
 
     protected readonly site = inject(SITE);
 
@@ -157,11 +157,11 @@ export class ListComponent
      */
     private readonly naturalSearchComponent = viewChild(NaturalSearchComponent);
 
-    private readonly searchTermCount = computed(
+    readonly #searchTermCount = computed(
         () => (this.naturalSearchComponent()?.innerSelections() ?? []).reduce((acc, val) => acc.concat(val), []).length,
     );
 
-    protected readonly hasActiveSearch = computed(() => this.searchTermCount() > 0);
+    protected readonly hasActiveSearch = computed(() => this.#searchTermCount() > 0);
 
     /**
      * Reference to grid component
@@ -202,7 +202,7 @@ export class ListComponent
      * True when the toolbar is too narrow to fit the selection zone + the search bar.
      */
     protected readonly showOverflowMenu = computed(() => {
-        return this.toolbarWidth() < this.toolbarTotalWidth();
+        return this.#toolbarWidth() < this.#toolbarTotalWidth();
     });
 
     /**
@@ -210,30 +210,30 @@ export class ListComponent
      * Triggers after showOverflowMenu (lower threshold), ensuring options collapse first.
      */
     protected readonly showOverflowSelectionMenu = computed(() => {
-        if (!this.hasSelection() || !this.showOverflowMenu()) return false;
+        if (!this.#hasSelection() || !this.showOverflowMenu()) return false;
 
-        return this.toolbarWidth() < this.toolbarTotalWidth() - this.toolbarSelectionWidth();
+        return this.#toolbarWidth() < this.#toolbarTotalWidth() - this.#toolbarSelectionWidth();
     });
 
     /**
      * The hint does not fit next to the search on a narrow toolbar
      */
     protected readonly showSelectionHint = computed(
-        () => this.gridSelectionModeActive() && this.toolbarWidth() >= 1050,
+        () => this.gridSelectionModeActive() && this.#toolbarWidth() >= 1050,
     );
 
-    private toolbarTotalWidth(): number {
+    #toolbarTotalWidth(): number {
         const selectionHintWidth = this.showSelectionHint() ? 650 : 0;
-        const selectionWidth = this.hasSelection() ? this.toolbarSelectionWidth() + 200 : selectionHintWidth;
-        return 500 + this.searchTermCount() * 250 + selectionWidth + this.toolbarOptionsWidth();
+        const selectionWidth = this.#hasSelection() ? this.#toolbarSelectionWidth() + 200 : selectionHintWidth;
+        return 500 + this.#searchTermCount() * 250 + selectionWidth + this.#toolbarOptionsWidth();
     }
 
     /**
      * Current offsetWidth of the toolbar elements.
      */
-    private readonly toolbarWidth = fromResize(this.toolbarRef);
-    private readonly toolbarSelectionWidth = fromResize(this.toolbarSelectionRef);
-    private readonly toolbarOptionsWidth = fromResize(this.toolbarOptionsRef);
+    readonly #toolbarWidth = fromResize(this.toolbarRef);
+    readonly #toolbarSelectionWidth = fromResize(this.toolbarSelectionRef);
+    readonly #toolbarOptionsWidth = fromResize(this.toolbarOptionsRef);
 
     /**
      * Expose enum for template
@@ -248,7 +248,7 @@ export class ListComponent
      * Checked content for selection
      */
     protected selected: CardsQuery['cards']['items'][0][] = [];
-    private readonly hasSelection = signal(false);
+    readonly #hasSelection = signal(false);
 
     /**
      * Whether the selection mode of the grid view is active
@@ -270,7 +270,7 @@ export class ListComponent
     /**
      * Whether only cards that are in no collection are listed
      */
-    private unclassified = false;
+    #unclassified = false;
 
     /**
      * Whether the current user is allowed to add/remove cards to/from the contextual collection.
@@ -312,7 +312,7 @@ export class ListComponent
     /**
      * Current pagination offset
      */
-    protected readonly paginationOffset = computed(() => this.variablesSignal()?.pagination?.offset ?? null);
+    protected readonly paginationOffset = computed(() => this.#variablesSignal()?.pagination?.offset ?? null);
 
     protected readonly Site = Site;
     protected readonly UserRole = UserRole;
@@ -337,16 +337,16 @@ export class ListComponent
         offset: null,
     };
 
-    private readonly routeData$ = this.route.data.pipe(takeUntilDestroyed());
+    readonly #routeData$ = this.route.data.pipe(takeUntilDestroyed());
 
-    private readonly service$ = this.service.watchAll(this.variablesManager, 'network-only').pipe(takeUntilDestroyed());
+    readonly #service$ = this.service.watchAll(this.variablesManager, 'network-only').pipe(takeUntilDestroyed());
 
-    private readonly variablesSignal = toSignal(this.variablesManager.variables);
+    readonly #variablesSignal = toSignal(this.variablesManager.variables);
 
     /**
      * The search the list shows, as persisted in the URL
      */
-    private appliedSearch: string | null = null;
+    #appliedSearch: string | null = null;
 
     public constructor() {
         super(inject(CardService));
@@ -363,7 +363,7 @@ export class ListComponent
 
     public override ngOnInit(): void {
         super.ngOnInit();
-        this.appliedSearch = toUrl(this.naturalSearchSelections);
+        this.#appliedSearch = toUrl(this.naturalSearchSelections);
 
         this.showLabels = sessionStorage.getItem('showLabels') !== 'false';
 
@@ -374,11 +374,11 @@ export class ListComponent
         }
 
         // Setup admin features
-        this.userService.getCurrentUser().subscribe(user => {
+        this.#userService.getCurrentUser().subscribe(user => {
             this.user = user;
 
             if (this.user?.role === UserRole.administrator) {
-                this.pushAdminConfig();
+                this.#pushAdminConfig();
             }
         });
 
@@ -391,14 +391,14 @@ export class ListComponent
         });
 
         if (containAdminSelection) {
-            this.pushAdminConfig();
+            this.#pushAdminConfig();
         }
 
         // Listen to route data and resolved data
         // Required because when /:id change, the route stays the same, and component is not re-initialized
-        this.routeData$.subscribe(data => {
+        this.#routeData$.subscribe(data => {
             this.showLogo = data.showLogo;
-            this.unclassified = !!data.unclassified;
+            this.#unclassified = !!data.unclassified;
 
             if (data.collection) {
                 const collectionFilter: CardFilter = {
@@ -437,7 +437,7 @@ export class ListComponent
 
                 const collectionId = this.collection?.id;
                 if (collectionId) {
-                    this.collectionService.getOne(collectionId).subscribe(collection => {
+                    this.#collectionService.getOne(collectionId).subscribe(collection => {
                         // Ignore the answer for a collection that is not shown anymore
                         if (this.collection?.id === collectionId) {
                             this.canManageCollectionContent.set(collection.canManageContent);
@@ -527,7 +527,7 @@ export class ListComponent
 
     protected select(cards: CardsQuery['cards']['items'][0][]): void {
         this.selected = cards;
-        this.hasSelection.set(cards.length > 0);
+        this.#hasSelection.set(cards.length > 0);
     }
 
     protected reset(): void {
@@ -535,7 +535,7 @@ export class ListComponent
     }
 
     protected linkSelectionToCollection(selection: CardsQuery['cards']['items'][0][]): void {
-        const dialogRef = this.dialog.open<
+        const dialogRef = this.#dialog.open<
             CollectionSelectorComponent,
             CollectionSelectorData,
             CollectionSelectorResult
@@ -553,7 +553,7 @@ export class ListComponent
             // Linked cards leave the unclassified list, and unlinked cards
             // leave the current collection, reload the grid to take these
             // changes into account
-            if ((collection && this.unclassified) || unlinkedFromCurrentCollection) {
+            if ((collection && this.#unclassified) || unlinkedFromCurrentCollection) {
                 this.reset();
             }
         });
@@ -564,14 +564,14 @@ export class ListComponent
             return;
         }
 
-        this.collectionService.unlink(this.collection, selection).subscribe(() => {
-            this.alert.info('Les images ont été retirées');
+        this.#collectionService.unlink(this.collection, selection).subscribe(() => {
+            this.#alert.info('Les images ont été retirées');
             this.reset();
         });
     }
 
     protected delete(selection: CardsQuery['cards']['items'][0][]): void {
-        this.alert
+        this.#alert
             .confirm(
                 'Supprimer les fiches sélectionnées ?',
                 `Vous allez supprimer <strong>${selection.length} fiche(s)</strong>.<br><br><strong>Cette action est irréversible.</strong>`,
@@ -583,7 +583,7 @@ export class ListComponent
             .subscribe(confirmed => {
                 if (confirmed) {
                     this.service.delete(selection, {}, false).subscribe(() => {
-                        this.alert.info('Supprimé');
+                        this.#alert.info('Supprimé');
                         this.reset();
                     });
                 }
@@ -596,7 +596,7 @@ export class ListComponent
             this.router.navigateByUrl('/quizz;cards=' + selectedIds);
         } else {
             // open box, ask for number of items to display in quizz, and get randomized list pageIndex:0, pageSize:nbItems; sort: random'
-            this.dialog
+            this.#dialog
                 .open(NumberSelectorComponent, {
                     width: '200px',
                     position: {
@@ -624,7 +624,7 @@ export class ListComponent
         const unchangeable = forbidden.filter(card => !UserService.canSuggestUpdate(this.user, card));
         const selection = selected.filter(card => card.permissions.update);
 
-        this.dialog
+        this.#dialog
             .open(MassEditComponent, {
                 minWidth: '400px',
                 maxWidth: 'min(600px, 90vw)',
@@ -676,10 +676,10 @@ export class ListComponent
 
                 const updateProgress = (): void => {
                     completedOperations++;
-                    this.progressService.set((completedOperations / totalOperations) * 100);
+                    this.#progressService.set((completedOperations / totalOperations) * 100);
                 };
 
-                this.progressService.startManual();
+                this.#progressService.startManual();
 
                 // Last api call
                 const finish = (): void => {
@@ -687,11 +687,11 @@ export class ListComponent
                         .pipe(
                             concatMap(observable => observable),
                             tap(() => updateProgress()),
-                            finalize(() => this.progressService.completeManual()),
+                            finalize(() => this.#progressService.completeManual()),
                         )
                         .subscribe({
                             complete: () => {
-                                this.alert.info('Mis à jour');
+                                this.#alert.info('Mis à jour');
                                 this.reset();
                             },
                         });
@@ -704,7 +704,7 @@ export class ListComponent
                             tap(() => updateProgress()),
                             finalize(() => finish()),
                         )
-                        .subscribe(card => observables.push(this.changeService.suggestUpdate(card)));
+                        .subscribe(card => observables.push(this.#changeService.suggestUpdate(card)));
                 } else {
                     finish();
                 }
@@ -717,21 +717,21 @@ export class ListComponent
 
     protected unselectAll(): void {
         this.selected = [];
-        this.hasSelection.set(false);
+        this.#hasSelection.set(false);
         this.gridSelectionModeActive.set(false);
-        this.getViewComponent()?.unselectAll();
+        this.#getViewComponent()?.unselectAll();
     }
 
     public override search(naturalSearchSelections: NaturalSearchSelections): void {
         // A term submitted with Enter is submitted again when its input loses the focus
         const search = toUrl(naturalSearchSelections);
-        if (search === this.appliedSearch) {
+        if (search === this.#appliedSearch) {
             return;
         }
 
-        this.appliedSearch = search;
+        this.#appliedSearch = search;
         super.search(naturalSearchSelections);
-        this.statisticService.recordSearch();
+        this.#statisticService.recordSearch();
         this.fetchDomains().subscribe();
     }
 
@@ -741,7 +741,7 @@ export class ListComponent
         searchOnly.set('domains', null);
 
         if (this.site === Site.Dilps && this.hasActiveSearch()) {
-            return this.domainService.getForCards({filter: searchOnly.variables.value?.filter || {}}).pipe(
+            return this.#domainService.getForCards({filter: searchOnly.variables.value?.filter || {}}).pipe(
                 tap(result => {
                     this.domains = keepSelectedDomains(result, this.domains);
                     // Wait for Angular to render the chips before initializing the observer
@@ -821,7 +821,7 @@ export class ListComponent
             return;
         }
 
-        this.dialog
+        this.#dialog
             .open<ViewMapComponent, ViewMapData, Location>(ViewMapComponent, {
                 data: {cards: this.selected},
                 width: '90vw',
@@ -831,12 +831,12 @@ export class ListComponent
             .afterClosed()
             .subscribe(location => {
                 if (location) {
-                    this.searchByLocation(location);
+                    this.#searchByLocation(location);
                 }
             });
     }
 
-    private searchByLocation($event: Location): void {
+    #searchByLocation($event: Location): void {
         this.naturalSearchSelections = [
             [
                 {
@@ -866,20 +866,20 @@ export class ListComponent
      * Override to never use cache
      */
     protected override getDataObservable(): Observable<CardsQuery['cards']> {
-        return this.service$;
+        return this.#service$;
     }
 
     /**
      * Return the only activated View Component, if any
      */
-    private getViewComponent(): ViewInterface | undefined {
+    #getViewComponent(): ViewInterface | undefined {
         return this.gridComponent() ?? this.listComponent();
     }
 
     /**
      * Push admin config, but only if it does not already exist
      */
-    private pushAdminConfig(): void {
+    #pushAdminConfig(): void {
         if (!this.naturalSearchFacets.includes(adminFacets[0])) {
             const index = this.naturalSearchFacets.length - (this.site === Site.Dilps ? 1 : 0);
             this.naturalSearchFacets.splice(index, 0, ...adminFacets);

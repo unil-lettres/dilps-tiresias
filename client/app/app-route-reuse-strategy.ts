@@ -49,7 +49,7 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
     /**
      * List of routes of `ListComponent` that cache their state for further reuse
      */
-    private readonly routes: Readonly<
+    readonly #routes: Readonly<
         Record<string, Map<string, DetachedRouteHandle & {componentRef?: ComponentRef<unknown>}>>
     > = {
         '/home': new Map(),
@@ -65,7 +65,7 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
     /**
      * Flag to preserve if we are going from or going to a detail page. If neither is a detail page, we can clear reuse cache.
      */
-    private clearRoutes = false;
+    #clearRoutes = false;
 
     /**
      * Determines if the route should be reused as it is.
@@ -87,12 +87,12 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
     public shouldDetach(route: ActivatedRouteSnapshot): boolean {
         // If the leaved page is not detail (/card/:cardId), neither is the landing page (flagged previously),
         // we are out of scope of reuse, and we can clear all stored components to prevent leak
-        if (this.clearRoutes && !this.isCardDetailPage(route)) {
+        if (this.#clearRoutes && !this.#isCardDetailPage(route)) {
             this.clearDetachedRoutes();
-            this.clearRoutes = false;
+            this.#clearRoutes = false;
         }
 
-        return !!this.routes[getConfiguredUrl(route)];
+        return !!this.#routes[getConfiguredUrl(route)];
     }
 
     /**
@@ -105,7 +105,7 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
             return;
         }
 
-        const handles = this.routes[getConfiguredUrl(route)];
+        const handles = this.#routes[getConfiguredUrl(route)];
         if (!handles) {
             return;
         }
@@ -130,9 +130,9 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
             return false;
         }
 
-        this.clearRoutes = !this.isCardDetailPage(route); // flag if landing page is not a detail
+        this.#clearRoutes = !this.#isCardDetailPage(route); // flag if landing page is not a detail
 
-        const handles = this.routes[getConfiguredUrl(route)];
+        const handles = this.#routes[getConfiguredUrl(route)];
         if (handles) {
             const storeKey = getStoreKey(route);
             return handles.has(storeKey);
@@ -149,7 +149,7 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
             return null;
         }
 
-        const handles = this.routes[getConfiguredUrl(route)];
+        const handles = this.#routes[getConfiguredUrl(route)];
         if (handles) {
             const storeKey = getStoreKey(route);
             const handle = handles.get(storeKey);
@@ -163,14 +163,14 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
     }
 
     public clearDetachedRoutes(): void {
-        Object.keys(this.routes).forEach(routeName => {
-            this.routes[routeName].forEach((handle, handleName) => {
+        Object.keys(this.#routes).forEach(routeName => {
+            this.#routes[routeName].forEach((handle, handleName) => {
                 // A list that was retrieved is shown again, so it is forgotten, but not destroyed
                 if (!handle.componentRef?.location.nativeElement.isConnected) {
                     handle.componentRef?.destroy();
                 }
 
-                this.routes[routeName].delete(handleName);
+                this.#routes[routeName].delete(handleName);
             });
         });
     }
@@ -178,7 +178,7 @@ export class AppRouteReuseStrategy implements RouteReuseStrategy {
     /**
      * Returns true if given route matches with the card detail page
      */
-    private isCardDetailPage(route: ActivatedRouteSnapshot): boolean {
+    #isCardDetailPage(route: ActivatedRouteSnapshot): boolean {
         return !!route?.routeConfig && getConfiguredUrl(route) === '/card/:cardId';
     }
 }

@@ -24,9 +24,9 @@ export enum ExportTheme {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ExportMenuComponent {
-    private readonly exportService = inject(ExportService);
-    private readonly document = inject(DOCUMENT);
-    private readonly alertService = inject(AlertService);
+    readonly #exportService = inject(ExportService);
+    readonly #document = inject(DOCUMENT);
+    readonly #alertService = inject(AlertService);
 
     public readonly showExcelExportation = input(true);
     public readonly showTrigger = input(true);
@@ -42,7 +42,7 @@ export class ExportMenuComponent {
     protected pptValidationMessage = '';
     protected zipValidationMessage = '';
 
-    private menuClosed$ = new Subject<void>();
+    #menuClosed$ = new Subject<void>();
 
     public get hasCards(): boolean {
         return this.selectedCards().length > 0;
@@ -82,7 +82,7 @@ export class ExportMenuComponent {
         this.pptValidationMessage = 'Validation...';
         this.zipValidationMessage = 'Validation...';
 
-        const input = this.exportService.getDefaultForServer();
+        const input = this.#exportService.getDefaultForServer();
         input.cards = [...this.selectedCards().map(card => card.id)];
         const collection = this.collection();
         if (collection?.id) {
@@ -91,30 +91,30 @@ export class ExportMenuComponent {
 
         // Validate PPTX export
         input.format = ExportFormat.Pptx;
-        this.exportService
+        this.#exportService
             .validate(input)
-            .pipe(takeUntil(this.menuClosed$))
+            .pipe(takeUntil(this.#menuClosed$))
             .subscribe(validationMessage => {
                 this.pptValidationMessage = validationMessage ?? '';
             });
 
         // Validate ZIP export
         input.format = ExportFormat.Zip;
-        this.exportService
+        this.#exportService
             .validate(input)
-            .pipe(takeUntil(this.menuClosed$))
+            .pipe(takeUntil(this.#menuClosed$))
             .subscribe(validationMessage => {
                 this.zipValidationMessage = validationMessage ?? '';
             });
     }
 
     protected menuClosed(): void {
-        this.menuClosed$.next();
-        this.menuClosed$.complete();
+        this.#menuClosed$.next();
+        this.#menuClosed$.complete();
     }
 
     protected export(format: ExportFormat, theme: ExportTheme = ExportTheme.dark): void {
-        const input = this.exportService.getDefaultForServer();
+        const input = this.#exportService.getDefaultForServer();
         input.cards.push(...this.selectedCards().map(card => card.id));
         const collection = this.collection();
         if (collection?.id) {
@@ -133,11 +133,11 @@ export class ExportMenuComponent {
                 input.textColor = '#FFFFFF';
         }
 
-        this.exportService.create(input).subscribe(newExport => {
+        this.#exportService.create(input).subscribe(newExport => {
             if (newExport.filename) {
-                this.document.location.href = '/export/' + newExport.filename;
+                this.#document.location.href = '/export/' + newExport.filename;
             } else {
-                this.alertService.info(
+                this.#alertService.info(
                     "L'exportation est en cours de préparation. Un email vous sera envoyé quand il sera prêt.",
                     8000,
                 );

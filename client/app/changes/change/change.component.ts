@@ -38,11 +38,11 @@ import {ChangeService} from '../services/change.service';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ChangeComponent implements OnInit {
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly changeService = inject(ChangeService);
-    private readonly cardService = inject(CardService);
-    private readonly userService = inject(UserService);
+    readonly #route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
+    readonly #changeService = inject(ChangeService);
+    readonly #cardService = inject(CardService);
+    readonly #userService = inject(UserService);
     protected readonly UserRole = UserRole;
 
     protected change!: ChangeQuery['change'];
@@ -54,11 +54,11 @@ export class ChangeComponent implements OnInit {
     protected showTools = false;
 
     public ngOnInit(): void {
-        this.userService.getCurrentUser().subscribe(user => (this.user = user));
+        this.#userService.getCurrentUser().subscribe(user => (this.user = user));
 
-        if (this.route.snapshot.params.changeId) {
+        if (this.#route.snapshot.params.changeId) {
             // Show an existing change (to further edit, or accept/reject)
-            this.changeService.getOne(this.route.snapshot.params.changeId).subscribe(change => {
+            this.#changeService.getOne(this.#route.snapshot.params.changeId).subscribe(change => {
                 this.change = merge({}, change);
                 this.original = this.change.original;
                 this.fetchedSuggestion = change.suggestion;
@@ -70,9 +70,9 @@ export class ChangeComponent implements OnInit {
                 this.showTools = true;
                 this.loaded = true;
             });
-        } else if (this.route.snapshot.params.cardId) {
+        } else if (this.#route.snapshot.params.cardId) {
             // Create a new change from an existing card
-            this.cardService.getOne(this.route.snapshot.params.cardId).subscribe(card => {
+            this.#cardService.getOne(this.#route.snapshot.params.cardId).subscribe(card => {
                 this.original = merge({}, card);
                 this.fetchedSuggestion = merge(merge({}, card), {
                     original: card,
@@ -83,39 +83,39 @@ export class ChangeComponent implements OnInit {
                 this.loaded = true;
             });
         } else {
-            this.suggestionInput = this.cardService.getDefaultForServer();
+            this.suggestionInput = this.#cardService.getDefaultForServer();
             this.loaded = true;
         }
     }
 
     protected accept(): void {
-        this.changeService.acceptChange(this.change).subscribe(card => {
+        this.#changeService.acceptChange(this.change).subscribe(card => {
             if (card) {
-                this.router.navigateByUrl('card/' + card.id);
+                this.#router.navigateByUrl('card/' + card.id);
             } else {
-                this.router.navigateByUrl('notification');
+                this.#router.navigateByUrl('notification');
             }
         });
     }
 
     protected reject(): void {
-        this.changeService.rejectChange(this.change).subscribe(() => {
-            this.router.navigate(['..', 'notification']);
+        this.#changeService.rejectChange(this.change).subscribe(() => {
+            this.#router.navigate(['..', 'notification']);
         });
     }
 
     protected update(): void {
-        this.cardService.create(this.suggestionInput!).subscribe(card => {
-            this.changeService.suggestUpdate(card).subscribe(() => {
-                this.router.navigateByUrl('notification');
+        this.#cardService.create(this.suggestionInput!).subscribe(card => {
+            this.#changeService.suggestUpdate(card).subscribe(() => {
+                this.#router.navigateByUrl('notification');
             });
         });
     }
 
     protected create(): void {
-        this.cardService.create(this.suggestionInput!).subscribe(card => {
-            this.changeService.suggestCreation(card).subscribe(() => {
-                this.router.navigateByUrl('notification');
+        this.#cardService.create(this.suggestionInput!).subscribe(card => {
+            this.#changeService.suggestCreation(card).subscribe(() => {
+                this.#router.navigateByUrl('notification');
             });
         });
     }

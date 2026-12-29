@@ -66,12 +66,12 @@ import {
 })
 export class CollectionsComponent implements OnInit {
     protected readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly collectionsService = inject(CollectionService);
-    private readonly dialog = inject(MatDialog);
+    readonly #router = inject(Router);
+    readonly #collectionsService = inject(CollectionService);
+    readonly #dialog = inject(MatDialog);
     protected readonly site = inject(SITE);
 
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
 
     protected rootCollections: CollectionsQuery['collections']['items'][0][] = [];
 
@@ -104,36 +104,34 @@ export class CollectionsComponent implements OnInit {
     protected canCreate = false;
     protected user: ViewerQuery['viewer'] | null = null;
     protected hasMore = false;
-    private queryVariables = new NaturalQueryVariablesManager<CollectionsQueryVariables>();
-    private pageSize = 50;
+    #queryVariables = new NaturalQueryVariablesManager<CollectionsQueryVariables>();
+    #pageSize = 50;
 
-    private defaultVariables: CollectionsQueryVariables = {
+    #defaultVariables: CollectionsQueryVariables = {
         filter: {groups: [{conditions: [{parent: {empty: {}}}]}]},
     };
 
-    private readonly routeData$ = this.route.data.pipe(takeUntilDestroyed());
+    readonly #routeData$ = this.route.data.pipe(takeUntilDestroyed());
 
-    private readonly collectionsService$ = this.collectionsService
-        .watchAll(this.queryVariables)
-        .pipe(takeUntilDestroyed());
+    readonly #collectionsService$ = this.#collectionsService.watchAll(this.#queryVariables).pipe(takeUntilDestroyed());
 
     public ngOnInit(): void {
-        this.queryVariables.set('variables', this.defaultVariables);
-        this.queryVariables.set('pagination', {pagination: {pageIndex: 0, pageSize: this.pageSize}});
+        this.#queryVariables.set('variables', this.#defaultVariables);
+        this.#queryVariables.set('pagination', {pagination: {pageIndex: 0, pageSize: this.#pageSize}});
 
-        this.routeData$.subscribe(data => {
+        this.#routeData$.subscribe(data => {
             // data.creator is the logged in user here.
 
-            this.canCreate = this.showCreateButton(data.creationButtonForRoles, data.creator);
+            this.canCreate = this.#showCreateButton(data.creationButtonForRoles, data.creator);
             this.showUnclassified = data.showUnclassified;
             this.showMyCards = data.showMyCards;
             this.title = data.title || '';
             this.sources = !!data.sources;
 
-            this.queryVariables.set('route-context', {filter: data.filter ? data.filter : {}});
+            this.#queryVariables.set('route-context', {filter: data.filter ? data.filter : {}});
 
             if (data.creator) {
-                this.queryVariables.set('creator', {
+                this.#queryVariables.set('creator', {
                     filter: {
                         groups: [
                             {conditions: [{owner: {in: {values: [data.creator.id]}}}]},
@@ -152,9 +150,9 @@ export class CollectionsComponent implements OnInit {
             }
         });
 
-        this.expandShownCollection();
+        this.#expandShownCollection();
 
-        this.collectionsService$.subscribe(collections => {
+        this.#collectionsService$.subscribe(collections => {
             if (collections.pageIndex === 0) {
                 this.rootCollections = collections.items;
             } else {
@@ -187,7 +185,7 @@ export class CollectionsComponent implements OnInit {
         if (this.children.has(collection.id)) {
             this.children.delete(collection.id);
         } else {
-            this.getChildren(collection);
+            this.#getChildren(collection);
         }
     }
 
@@ -195,8 +193,8 @@ export class CollectionsComponent implements OnInit {
      * Expand the parents of the shown collection, so that it is visible in the tree, even if it was not opened from
      * the tree, eg: from a link
      */
-    private expandShownCollection(): void {
-        this.router.events
+    #expandShownCollection(): void {
+        this.#router.events
             .pipe(
                 filter(event => event instanceof NavigationEnd),
                 startWith(null),
@@ -204,45 +202,45 @@ export class CollectionsComponent implements OnInit {
                 filter(id => !!id),
                 distinctUntilChanged(),
                 switchMap(id =>
-                    this.collectionsService.getOne(id!).pipe(
+                    this.#collectionsService.getOne(id!).pipe(
                         first(),
                         catchError(() => EMPTY),
                     ),
                 ),
-                takeUntilDestroyed(this.destroyRef),
+                takeUntilDestroyed(this.#destroyRef),
             )
             .subscribe(collection => {
                 for (const parent of collection.parentHierarchy) {
                     if (!this.children.has(parent.id)) {
-                        this.getChildren(parent);
+                        this.#getChildren(parent);
                     }
                 }
             });
     }
 
-    private getChildren(collection: {id: string}): void {
+    #getChildren(collection: {id: string}): void {
         const qvm = new NaturalQueryVariablesManager<CollectionsQueryVariables>();
         qvm.set('variables', {filter: {groups: [{conditions: [{parent: {equal: {value: collection.id}}}]}]}});
 
-        this.collectionsService
+        this.#collectionsService
             .watchAll(qvm)
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(results => {
                 this.children.set(collection.id, results.items);
             });
     }
 
     protected search(term: SearchOperatorString): void {
-        this.queryVariables.set('search', {filter: {groups: [{conditions: [{custom: {search: term}}]}]}});
+        this.#queryVariables.set('search', {filter: {groups: [{conditions: [{custom: {search: term}}]}]}});
     }
 
     protected more(): void {
-        const nextPage = this.queryVariables.variables.value!.pagination!.pageIndex! + 1;
-        this.queryVariables.merge('pagination', {pagination: {pageIndex: nextPage}});
+        const nextPage = this.#queryVariables.variables.value!.pagination!.pageIndex! + 1;
+        this.#queryVariables.merge('pagination', {pagination: {pageIndex: nextPage}});
     }
 
     protected edit(collection: CollectionsQuery['collections']['items'][0]): void {
-        const dialogRef = this.dialog.open(CollectionComponent, {
+        const dialogRef = this.#dialog.open(CollectionComponent, {
             width: '800px',
             data: {item: collection},
         });
@@ -250,7 +248,7 @@ export class CollectionsComponent implements OnInit {
         dialogRef.afterClosed().subscribe(data => {
             // null means deletion
             if (data === null || data === unsubscribed) {
-                this.leaveIfShown(collection);
+                this.#leaveIfShown(collection);
             }
         });
     }
@@ -259,7 +257,7 @@ export class CollectionsComponent implements OnInit {
      * Open the collection dialog directly on the subscribers management, for responsibles who cannot edit the collection.
      */
     protected manageSubscribers(collection: CollectionsQuery['collections']['items'][0]): void {
-        this.dialog
+        this.#dialog
             .open(CollectionComponent, {
                 width: '800px',
                 data: {item: {...collection, initialView: 'subscribers'}},
@@ -269,26 +267,26 @@ export class CollectionsComponent implements OnInit {
             .afterClosed()
             .subscribe(data => {
                 if (data === unsubscribed) {
-                    this.leaveIfShown(collection);
+                    this.#leaveIfShown(collection);
                 }
             });
     }
 
     protected unsubscribe(collection: CollectionsQuery['collections']['items'][0]): void {
-        this.collectionsService.confirmAndUnsubscribe(collection).subscribe(() => this.leaveIfShown(collection));
+        this.#collectionsService.confirmAndUnsubscribe(collection).subscribe(() => this.#leaveIfShown(collection));
     }
 
     /**
      * Stop showing the collection that the current user just deleted or left, because they may not see it anymore
      */
-    private leaveIfShown(collection: CollectionsQuery['collections']['items'][0]): void {
+    #leaveIfShown(collection: CollectionsQuery['collections']['items'][0]): void {
         if (this.route.firstChild?.snapshot.params.collectionId === collection.id) {
-            this.router.navigate(['..'], {relativeTo: this.route.firstChild});
+            this.#router.navigate(['..'], {relativeTo: this.route.firstChild});
         }
     }
 
     protected add(): void {
-        this.dialog.open(CollectionComponent, {width: '800px'});
+        this.#dialog.open(CollectionComponent, {width: '800px'});
     }
 
     protected isOverflowing(element: HTMLElement | null): boolean {
@@ -299,13 +297,13 @@ export class CollectionsComponent implements OnInit {
     }
 
     protected linkCollectionToCollection(collection: CollectionsQuery['collections']['items'][0]): void {
-        this.dialog.open<CollectionSelectorComponent, CollectionSelectorData>(CollectionSelectorComponent, {
+        this.#dialog.open<CollectionSelectorComponent, CollectionSelectorData>(CollectionSelectorComponent, {
             width: '400px',
             data: {collection},
         });
     }
 
-    private showCreateButton(allowedRoles: boolean | UserRole[], user: ViewerQuery['viewer'] | null): boolean {
+    #showCreateButton(allowedRoles: boolean | UserRole[], user: ViewerQuery['viewer'] | null): boolean {
         if (!allowedRoles || !user) {
             return false;
         }

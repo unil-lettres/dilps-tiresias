@@ -55,21 +55,21 @@ export class UserService extends AbstractContextualizedService<
     DeleteUsers['deleteUsers'],
     DeleteUsersVariables
 > {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
-    private readonly storage = inject(LOCAL_STORAGE);
-    private readonly document = inject(DOCUMENT);
+    readonly #destroyRef = inject(DestroyRef);
+    readonly #route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
+    readonly #storage = inject(LOCAL_STORAGE);
+    readonly #document = inject(DOCUMENT);
 
     /**
      * This key will be used to store the viewer ID, but that value should never
      * be trusted, and it only exists to notify changes across browser tabs.
      */
-    private readonly storageKey = 'viewer';
+    readonly #storageKey = 'viewer';
 
     public constructor() {
         super('user', userQuery, usersQuery, createUser, updateUser, deleteUsers);
-        this.keepViewerSyncedAcrossBrowserTabs();
+        this.#keepViewerSyncedAcrossBrowserTabs();
     }
 
     public static canSuggestUpdate(
@@ -165,16 +165,16 @@ export class UserService extends AbstractContextualizedService<
     /**
      * Do not call this method outside injection context.
      */
-    private keepViewerSyncedAcrossBrowserTabs(): void {
+    #keepViewerSyncedAcrossBrowserTabs(): void {
         fromEvent<StorageEvent>(window, 'storage')
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(event => {
-                if (event.key !== this.storageKey) {
+                if (event.key !== this.#storageKey) {
                     return;
                 }
 
                 // Don't do anything if the event comes from the current browser tab
-                if (this.document.hasFocus()) {
+                if (this.#document.hasFocus()) {
                     return;
                 }
 
@@ -190,10 +190,10 @@ export class UserService extends AbstractContextualizedService<
                     .subscribe(viewer => {
                         if (viewer) {
                             this.apollo.client.resetStore().then(() => {
-                                this.postLogin(viewer);
+                                this.#postLogin(viewer);
 
                                 // Navigate away from login page
-                                this.router.navigateByUrl('/home');
+                                this.#router.navigateByUrl('/home');
                             });
                         } else {
                             this.logout();
@@ -215,7 +215,7 @@ export class UserService extends AbstractContextualizedService<
                 .pipe(
                     map(result => {
                         const viewer = result.data!.login;
-                        this.postLogin(viewer);
+                        this.#postLogin(viewer);
 
                         return viewer;
                     }),
@@ -226,7 +226,7 @@ export class UserService extends AbstractContextualizedService<
         return subject;
     }
 
-    private postLogin(viewer: NonNullable<ViewerQuery['viewer']>): void {
+    #postLogin(viewer: NonNullable<ViewerQuery['viewer']>): void {
         // Inject the freshly logged in user as the current user into Apollo data store
         const data = {viewer: viewer};
         this.apollo.client.writeQuery<ViewerQuery, ViewerQueryVariables>({
@@ -235,7 +235,7 @@ export class UserService extends AbstractContextualizedService<
         });
 
         // Broadcast viewer to other browser tabs
-        this.storage.setItem(this.storageKey, viewer.id);
+        this.#storage.setItem(this.#storageKey, viewer.id);
     }
 
     public logout(): Observable<Logout['logout']> {
@@ -254,9 +254,9 @@ export class UserService extends AbstractContextualizedService<
                 const v = result.data!.logout;
                 this.apollo.client.clearStore().then(() => {
                     // Broadcast logout to other browser tabs
-                    this.storage.setItem(this.storageKey, '');
+                    this.#storage.setItem(this.#storageKey, '');
 
-                    this.router.navigate(['/login'], {queryParams: {logout: true}}).then(() => {
+                    this.#router.navigate(['/login'], {queryParams: {logout: true}}).then(() => {
                         subject.next(v);
                         subject.complete();
                     });
@@ -272,11 +272,11 @@ export class UserService extends AbstractContextualizedService<
 
     public startTempAccess(): void {
         sessionStorage.setItem('tempAccess', 'true');
-        this.router.navigateByUrl(this.route.snapshot.queryParams.returnUrl || '/');
+        this.#router.navigateByUrl(this.#route.snapshot.queryParams.returnUrl || '/');
     }
 
     public revokeTempAccess(): void {
         sessionStorage.removeItem('tempAccess');
-        this.router.navigateByUrl('login');
+        this.#router.navigateByUrl('login');
     }
 }

@@ -41,14 +41,14 @@ export class AbstractDetailDirective<
     protected readonly alertService = inject(AlertService);
     public readonly dialogRef = inject<MatDialogRef<unknown>>(MatDialogRef);
     public readonly userService = inject(UserService);
-    private readonly apollo = inject(Apollo);
+    readonly #apollo = inject(Apollo);
 
     /**
      * Once set, this must not change anymore, especially not right after the creation mutation,
      * so the form does not switch from creation mode to update mode without an actual reload of
      * model from DB (by navigating to update page).
      */
-    private _isUpdatePage = false;
+    #isUpdatePage = false;
 
     public user: ViewerQuery['viewer'] | null = null;
 
@@ -66,7 +66,7 @@ export class AbstractDetailDirective<
         if ('id' in this.data.item && this.data.item.id) {
             this.service.getOne(this.data.item.id).subscribe((res: any) => {
                 merge(this.data.item, res); // init all fields considering getOne query
-                this._isUpdatePage = true;
+                this.#isUpdatePage = true;
                 this.postQuery();
             });
         } else {
@@ -83,7 +83,7 @@ export class AbstractDetailDirective<
      * This should be used instead of checking `data.model.id` directly, in order to type guard and get proper typing
      */
     protected isUpdatePage(): this is {data: {item: WithId<ExtractTone<TService>>}} {
-        return this._isUpdatePage;
+        return this.#isUpdatePage;
     }
 
     /**
@@ -91,7 +91,7 @@ export class AbstractDetailDirective<
      * to be refreshed
      */
     protected getRefetchQueries(): InternalRefetchQueryDescriptor[] {
-        return this.service.allQuery && this.isQueryActive(this.service.allQuery) ? [this.service.allQuery] : [];
+        return this.service.allQuery && this.#isQueryActive(this.service.allQuery) ? [this.service.allQuery] : [];
     }
 
     /**
@@ -101,8 +101,8 @@ export class AbstractDetailDirective<
      * `allQuery` when this dialog is opened outside of its list, such as the user dialog from the
      * home page) — this check lets us skip the request instead of always attempting a no-op
      */
-    private isQueryActive(query: DocumentNode): boolean {
-        return Array.from(this.apollo.client.getObservableQueries()).some(oq => oq.options.query === query);
+    #isQueryActive(query: DocumentNode): boolean {
+        return Array.from(this.#apollo.client.getObservableQueries()).some(oq => oq.options.query === query);
     }
 
     public update(): void {

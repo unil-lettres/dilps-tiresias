@@ -104,10 +104,10 @@ export class CollectionComponent
      * So we expose the collection with a `permissions.update` reflecting the relevant right (the real ACL is enforced
      * server-side by the link/unlink mutations anyway).
      */
-    protected readonly subscribersMain = computed(() => this.mainWithUpdatePermission(this.canManageSubscribers()));
-    protected readonly responsiblesMain = computed(() => this.mainWithUpdatePermission(this.canManageResponsibles()));
+    protected readonly subscribersMain = computed(() => this.#mainWithUpdatePermission(this.canManageSubscribers()));
+    protected readonly responsiblesMain = computed(() => this.#mainWithUpdatePermission(this.canManageResponsibles()));
 
-    private mainWithUpdatePermission(update: boolean): CollectionQuery['collection'] {
+    #mainWithUpdatePermission(update: boolean): CollectionQuery['collection'] {
         const item = this.data.item as CollectionQuery['collection'];
 
         return {...item, permissions: {...item.permissions, update}};
@@ -137,7 +137,7 @@ export class CollectionComponent
     protected parentHierarchicFilters: HierarchicFiltersConfiguration<CollectionFilter> = [];
 
     protected showVisibility = false;
-    private publicWhenLoaded = false;
+    #publicWhenLoaded = false;
 
     public constructor() {
         super(inject(CollectionService));
@@ -146,7 +146,7 @@ export class CollectionComponent
     public override ngOnInit(): void {
         super.ngOnInit();
 
-        this.parentHierarchicFilters = this.getParentHierarchicFilters();
+        this.parentHierarchicFilters = this.#getParentHierarchicFilters();
 
         // The user may be known only after the collection
         this.userService.getCurrentUser().subscribe(user => (this.showVisibility = this.computeShowVisibility(user)));
@@ -158,7 +158,7 @@ export class CollectionComponent
      *
      * This must be a single group of conditions, because the hierarchic selector cannot merge groups of different logics.
      */
-    private getParentHierarchicFilters(): HierarchicFiltersConfiguration<CollectionFilter> {
+    #getParentHierarchicFilters(): HierarchicFiltersConfiguration<CollectionFilter> {
         const custom: CollectionFilterGroupConditionCustom = {manageableByViewer: {value: true}};
         if (this.data.item.id) {
             custom.excludeSelfAndDescendants = {value: this.data.item.id};
@@ -208,7 +208,7 @@ export class CollectionComponent
      * Students and juniors cannot make a collection public, but an administrator can, and they may then keep it public
      */
     protected maxVisibility(): keyof CollectionVisibilities {
-        return (!!this.user && publishers.includes(this.user.role)) || this.publicWhenLoaded ? 3 : 2;
+        return (!!this.user && publishers.includes(this.user.role)) || this.#publicWhenLoaded ? 3 : 2;
     }
 
     protected displayFn(item: UsersQuery['users']['items'][0] | string | null): string {
@@ -220,11 +220,11 @@ export class CollectionComponent
         this.visibility = Number(
             findKey(this.visibilities, s => s.value === this.data.item.visibility),
         ) as keyof CollectionVisibilities;
-        this.publicWhenLoaded = this.data.item.visibility === CollectionVisibility.Member;
+        this.#publicWhenLoaded = this.data.item.visibility === CollectionVisibility.Member;
 
         if (this.isUpdatePage()) {
             this.institution = this.data.item.institution;
-            this.applyMembershipFromItem();
+            this.#applyMembershipFromItem();
             this.restrictedParents.set(
                 (this.data.item as CollectionQuery['collection']).parentHierarchy
                     .filter(parent => parent.visibility !== CollectionVisibility.Member)
@@ -250,7 +250,7 @@ export class CollectionComponent
      * On the server side, responsibles and plain subscribers are two distinct relations ("responsibles" and
      * "subscribers"), but in the UI a responsible is presented as a subscriber with more rights.
      */
-    private setMembershipSignals(item: CollectionQuery['collection']): void {
+    #setMembershipSignals(item: CollectionQuery['collection']): void {
         this.responsiblesCount.set(item.responsiblesCount);
         this.plainSubscribersCount.set(item.subscribersCount);
         this.viewerIsResponsible.set(item.viewerIsResponsible);
@@ -259,19 +259,19 @@ export class CollectionComponent
         this.canManageSubscribers.set(item.canManageSubscribers);
     }
 
-    private applyMembershipFromItem(): void {
-        this.setMembershipSignals(this.data.item as CollectionQuery['collection']);
+    #applyMembershipFromItem(): void {
+        this.#setMembershipSignals(this.data.item as CollectionQuery['collection']);
     }
 
     /**
      * Re-fetch the collection to refresh counts and membership after managing its subscribers.
      */
-    private refreshMembership(): void {
+    #refreshMembership(): void {
         if (!this.isUpdatePage()) {
             return;
         }
 
-        this.service.getOne(this.data.item.id).subscribe(item => this.setMembershipSignals(item));
+        this.service.getOne(this.data.item.id).subscribe(item => this.#setMembershipSignals(item));
     }
 
     protected unsubscribeCurrentUser(): void {
@@ -294,7 +294,7 @@ export class CollectionComponent
         }
 
         this.currentView.set('properties');
-        this.refreshMembership();
+        this.#refreshMembership();
     }
 
     protected override getTitleDeleteMessage(): string {

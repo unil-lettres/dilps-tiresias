@@ -25,17 +25,17 @@ export class StatisticService extends AbstractContextualizedService<
     never,
     never
 > {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly page = new Subject<void>();
-    private readonly detail = new Subject<void>();
-    private readonly search = new Subject<void>();
+    readonly #destroyRef = inject(DestroyRef);
+    readonly #page = new Subject<void>();
+    readonly #detail = new Subject<void>();
+    readonly #search = new Subject<void>();
 
     public constructor() {
         super('statistic', statisticQuery, statisticsQuery, null, null, null);
 
-        this.createSub(this.page, recordPage);
-        this.createSub(this.detail, recordDetail);
-        this.createSub(this.search, recordSearch);
+        this.#createSub(this.#page, recordPage);
+        this.#createSub(this.#detail, recordDetail);
+        this.#createSub(this.#search, recordSearch);
     }
 
     /**
@@ -43,10 +43,10 @@ export class StatisticService extends AbstractContextualizedService<
      *
      * This method must only be called from an injection context.
      */
-    private createSub(subject: Observable<void>, mutation: DocumentNode): void {
+    #createSub(subject: Observable<void>, mutation: DocumentNode): void {
         subject
             .pipe(
-                takeUntilDestroyed(this.destroyRef),
+                takeUntilDestroyed(this.#destroyRef),
                 debounceTime(800),
                 switchMap(() =>
                     this.apollo
@@ -61,14 +61,14 @@ export class StatisticService extends AbstractContextualizedService<
     }
 
     public recordPage(): void {
-        this.page.next();
+        this.#page.next();
     }
 
     public recordDetail(): void {
-        this.detail.next();
+        this.#detail.next();
     }
 
     public recordSearch(): void {
-        this.search.next();
+        this.#search.next();
     }
 }

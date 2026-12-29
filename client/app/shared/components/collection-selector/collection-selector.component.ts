@@ -73,10 +73,9 @@ export type CollectionSelectorResult =
 })
 export class CollectionSelectorComponent implements OnInit {
     protected readonly collectionService = inject(CollectionService);
-    private readonly cardService = inject(CardService);
-    private readonly dialogRef =
-        inject<MatDialogRef<CollectionSelectorComponent, CollectionSelectorResult>>(MatDialogRef);
-    private readonly alertService = inject(AlertService);
+    readonly #cardService = inject(CardService);
+    readonly #dialogRef = inject<MatDialogRef<CollectionSelectorComponent, CollectionSelectorResult>>(MatDialogRef);
+    readonly #alertService = inject(AlertService);
     protected readonly data = inject<CollectionSelectorData>(MAT_DIALOG_DATA);
 
     /**
@@ -107,14 +106,14 @@ export class CollectionSelectorComponent implements OnInit {
     public ngOnInit(): void {
         if (this.data.images?.length === 1) {
             this.image = this.data.images[0];
-            this.cardService
+            this.#cardService
                 .getCollections(this.image)
                 .subscribe(collections => this.imageCollections.set(collections));
         }
     }
 
     protected link(): void {
-        this.linkInternal(this.collection!);
+        this.#linkInternal(this.collection!);
     }
 
     protected unlink(
@@ -123,7 +122,7 @@ export class CollectionSelectorComponent implements OnInit {
     ): void {
         this.collectionService.unlink(collection, [image]).subscribe(() => {
             this.imageCollections.update(collections => collections.filter(c => c.id !== collection.id));
-            this.alertService.info('Fiche retirée de la collection');
+            this.#alertService.info('Fiche retirée de la collection');
             this.unlinked.emit(collection);
         });
     }
@@ -133,11 +132,11 @@ export class CollectionSelectorComponent implements OnInit {
             // Refresh the collections tree under the dialog
             .create(this.newCollection, {refetchQueries: [collectionsQuery]})
             .subscribe(collection => {
-                this.linkInternal(collection);
+                this.#linkInternal(collection);
             });
     }
 
-    private linkInternal(
+    #linkInternal(
         collection: CollectionsQuery['collections']['items'][0] | CreateCollection['createCollection'],
     ): void {
         let observable;
@@ -146,7 +145,7 @@ export class CollectionSelectorComponent implements OnInit {
         } else if (this.data.collection) {
             observable = this.collectionService.linkCollectionToCollection(this.data.collection, collection);
         } else {
-            this.dialogRef.close(collection);
+            this.#dialogRef.close(collection);
 
             return;
         }
@@ -158,8 +157,8 @@ export class CollectionSelectorComponent implements OnInit {
                     collections: [...this.data.images[0].collections, collection as any],
                 };
             }
-            this.dialogRef.close(collection);
-            this.alertService.info('Fiches ajoutées');
+            this.#dialogRef.close(collection);
+            this.#alertService.info('Fiches ajoutées');
         });
     }
 }

@@ -74,7 +74,7 @@ export class TypeNumericRangeComponent implements DropdownComponent {
     protected toCtrl = new FormControl();
     protected form: FormGroup;
 
-    private readonly defaults: TypeNumericRangeConfiguration = {
+    readonly #defaults: TypeNumericRangeConfiguration = {
         min: null,
         max: null,
         step: null,
@@ -83,7 +83,7 @@ export class TypeNumericRangeComponent implements DropdownComponent {
     public constructor() {
         const data = inject<NaturalDropdownData<TypeNumericRangeConfiguration>>(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         this.form = new FormGroup({
             from: this.fromCtrl,
@@ -91,11 +91,11 @@ export class TypeNumericRangeComponent implements DropdownComponent {
         });
 
         this.form.valueChanges.subscribe(() => {
-            this.renderedValue.next(this.getRenderedValue());
+            this.renderedValue.next(this.#getRenderedValue());
         });
 
-        this.initValidators();
-        this.reloadCondition(data.condition);
+        this.#initValidators();
+        this.#reloadCondition(data.condition);
     }
 
     public getCondition(): FilterGroupConditionField {
@@ -121,7 +121,7 @@ export class TypeNumericRangeComponent implements DropdownComponent {
         return this.form.dirty;
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         if (!condition) {
             return;
         }
@@ -139,7 +139,7 @@ export class TypeNumericRangeComponent implements DropdownComponent {
         this.form.setValue(value);
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const rangeValidators: ValidatorFn[] = [Validators.required];
         if (this.configuration.min) {
             rangeValidators.push(Validators.min(this.configuration.min));
@@ -157,7 +157,7 @@ export class TypeNumericRangeComponent implements DropdownComponent {
         ]);
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         const from = parseFloat(this.fromCtrl.value as string);
         const to = parseFloat(this.toCtrl.value as string);
 

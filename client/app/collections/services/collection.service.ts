@@ -46,8 +46,8 @@ export class CollectionService extends AbstractContextualizedService<
     DeleteCollections['deleteCollections'],
     DeleteCollectionsVariables
 > {
-    private readonly linkService = inject(NaturalLinkMutationService);
-    private readonly alertService = inject(AlertService);
+    readonly #linkService = inject(NaturalLinkMutationService);
+    readonly #alertService = inject(AlertService);
 
     public constructor() {
         super('collection', collectionQuery, collectionsQuery, createCollection, updateCollection, deleteCollections);
@@ -75,7 +75,7 @@ export class CollectionService extends AbstractContextualizedService<
     ): Observable<unknown> {
         const observables: Observable<unknown>[] = [];
         cards.forEach(image => {
-            observables.push(this.linkService.link(collection, image));
+            observables.push(this.#linkService.link(collection, image));
         });
 
         return forkJoin(observables);
@@ -84,7 +84,7 @@ export class CollectionService extends AbstractContextualizedService<
     public unlink(collection: FakeCollection, images: CardsQuery['cards']['items'][0][]): Observable<unknown> {
         const observables: Observable<unknown>[] = [];
         images.forEach(image => {
-            observables.push(this.linkService.unlink(collection, image));
+            observables.push(this.#linkService.unlink(collection, image));
         });
 
         return forkJoin(observables);
@@ -115,10 +115,10 @@ export class CollectionService extends AbstractContextualizedService<
         const title = `Se désabonner de la collection « ${collection.name} » ?`;
         const message = `Vous <strong>ne verrez plus</strong> cette collection si elle n'est pas publique et <strong>ne pourrez plus la modifier</strong>.<br><br>Le réabonnement devra être effectué par un·e responsable de la collection.<br><br>Confirmer le désabonnement ?`;
 
-        return this.alertService.confirm(title, message, 'Me désabonner', undefined, 'error', 'filled').pipe(
+        return this.#alertService.confirm(title, message, 'Me désabonner', undefined, 'error', 'filled').pipe(
             filter(confirmed => !!confirmed),
             switchMap(() => this.unsubscribe(collection)),
-            tap(() => this.alertService.info(`Vous avez été désabonné·e de la collection « ${collection.name} »`)),
+            tap(() => this.#alertService.info(`Vous avez été désabonné·e de la collection « ${collection.name} »`)),
         );
     }
 

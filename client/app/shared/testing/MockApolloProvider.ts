@@ -14,14 +14,14 @@ import {apolloDefaultOptions} from '../config/apollo-options.provider';
 class MockApollo extends Apollo {
     public constructor() {
         super(inject(NgZone));
-        this.client = this.createMockClient();
+        this.client = this.#createMockClient();
     }
 
     /**
      * This will create a fake ApolloClient who can responds to queries
      * against our real schema with random values
      */
-    private createMockClient(): ApolloClient {
+    #createMockClient(): ApolloClient {
         const schema = buildClientSchema(introspectionResult.data as any);
 
         // Configure hardcoded mocked values on a type basis.

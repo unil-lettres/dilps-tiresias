@@ -107,7 +107,7 @@ export class UserComponent extends AbstractDetailDirective<
 > {
     protected readonly institutionSortedByUsageService = inject(InstitutionSortedByUsageService);
     protected readonly collectionService = inject(CollectionService);
-    private readonly linkService = inject(NaturalLinkMutationService);
+    readonly #linkService = inject(NaturalLinkMutationService);
 
     protected readonly emailRef = viewChild<NgModel>('email');
     protected readonly currentView = signal<'properties' | 'collections'>('properties');
@@ -117,11 +117,11 @@ export class UserComponent extends AbstractDetailDirective<
     /**
      * Among `collections`, the ones of which the user is a responsible, rather than a subscriber
      */
-    private readonly responsibleCollectionIds = signal<ReadonlySet<string>>(new Set());
+    readonly #responsibleCollectionIds = signal<ReadonlySet<string>>(new Set());
     protected isSelf = false;
 
     protected roles: IEnum[] = [];
-    private userRolesAvailable: UserRole[] = [];
+    #userRolesAvailable: UserRole[] = [];
 
     /**
      * What each role allows, shown to whoever chooses the role
@@ -200,12 +200,12 @@ export class UserComponent extends AbstractDetailDirective<
             if (this.data.item.initialView === 'collections') {
                 this.showCollectionsView();
             } else {
-                this.loadCollectionsCount();
+                this.#loadCollectionsCount();
             }
         }
 
         this.userService.getUserRolesAvailable(this.isUpdatePage() ? this.data.item : null).subscribe(userRoles => {
-            this.userRolesAvailable = userRoles;
+            this.#userRolesAvailable = userRoles;
         });
     }
 
@@ -218,7 +218,7 @@ export class UserComponent extends AbstractDetailDirective<
     }
 
     protected roleDisabled(role: string): boolean {
-        const available: readonly string[] = this.userRolesAvailable;
+        const available: readonly string[] = this.#userRolesAvailable;
 
         return !available.includes(role);
     }
@@ -227,12 +227,12 @@ export class UserComponent extends AbstractDetailDirective<
      * Whether the viewer may choose the role, and so is explained what the chosen role allows
      */
     protected canChangeRole(): boolean {
-        return !this.isSelf && this.userRolesAvailable.length > 1;
+        return !this.isSelf && this.#userRolesAvailable.length > 1;
     }
 
     protected showCollectionsView(): void {
         this.currentView.set('collections');
-        this.loadCollections();
+        this.#loadCollections();
     }
 
     protected showPropertiesView(): void {
@@ -242,14 +242,14 @@ export class UserComponent extends AbstractDetailDirective<
         }
         this.currentView.set('properties');
         if (this.isUpdatePage()) {
-            this.loadCollectionsCount();
+            this.#loadCollectionsCount();
         }
     }
 
     /**
      * Filter matching the collections the user is a member of, either as a responsible or as a subscriber.
      */
-    private membershipFilter(): {groups: unknown[]} {
+    #membershipFilter(): {groups: unknown[]} {
         return {
             groups: [
                 {conditions: [{responsibles: {have: {values: [this.data.item.id]}}}]},
@@ -261,10 +261,10 @@ export class UserComponent extends AbstractDetailDirective<
         };
     }
 
-    private loadCollectionsCount(): void {
+    #loadCollectionsCount(): void {
         const qvm = new NaturalQueryVariablesManager();
         qvm.set('variables', {
-            filter: this.membershipFilter(),
+            filter: this.#membershipFilter(),
             pagination: {pageSize: 1, pageIndex: 0},
         });
 
@@ -273,10 +273,10 @@ export class UserComponent extends AbstractDetailDirective<
         });
     }
 
-    private loadCollections(): void {
+    #loadCollections(): void {
         const qvm = new NaturalQueryVariablesManager();
         qvm.set('variables', {
-            filter: this.membershipFilter(),
+            filter: this.#membershipFilter(),
         });
 
         const responsibleQvm = new NaturalQueryVariablesManager();
@@ -286,7 +286,7 @@ export class UserComponent extends AbstractDetailDirective<
 
         forkJoin([this.collectionService.getAll(qvm), this.collectionService.getAll(responsibleQvm)]).subscribe(
             ([result, responsibleResult]) => {
-                this.responsibleCollectionIds.set(new Set(responsibleResult.items.map(collection => collection.id)));
+                this.#responsibleCollectionIds.set(new Set(responsibleResult.items.map(collection => collection.id)));
                 this.collections.set(result.items);
             },
         );
@@ -301,15 +301,15 @@ export class UserComponent extends AbstractDetailDirective<
             return true;
         }
 
-        return this.responsibleCollectionIds().has(collection.id)
+        return this.#responsibleCollectionIds().has(collection.id)
             ? collection.canManageResponsibles
             : collection.canManageSubscribers;
     }
 
     protected unsubscribeFromCollection(collection: CollectionsQuery['collections']['items'][0]): void {
         const reload = (): void => {
-            this.loadCollections();
-            this.loadCollectionsCount();
+            this.#loadCollections();
+            this.#loadCollectionsCount();
         };
 
         // When leaving on our own behalf, use the dedicated mutation that requires no privilege on the collection
@@ -328,11 +328,11 @@ export class UserComponent extends AbstractDetailDirective<
             }
 
             // When an administrator removes someone else, unlink them from the only relation they belong to
-            this.linkService
+            this.#linkService
                 .unlink(
                     collection,
                     this.data.item as LinkableObject,
-                    this.responsibleCollectionIds().has(collection.id) ? 'responsible' : 'subscriber',
+                    this.#responsibleCollectionIds().has(collection.id) ? 'responsible' : 'subscriber',
                 )
                 .subscribe(() => {
                     this.alertService.info(`Désabonnement de la collection « ${collection.name} » effectué`);

@@ -33,14 +33,14 @@ class TooltipCollector {
     selector: '[matTooltip]',
 })
 export class HideTooltipDirective implements OnInit, OnDestroy {
-    private readonly matToolTip = inject(MatTooltip);
-    private readonly tooltipCollector = inject(TooltipCollector);
+    readonly #matToolTip = inject(MatTooltip);
+    readonly #tooltipCollector = inject(TooltipCollector);
 
     public ngOnInit(): void {
-        this.tooltipCollector.collection.add(this.matToolTip);
+        this.#tooltipCollector.collection.add(this.#matToolTip);
     }
 
     public ngOnDestroy(): void {
-        this.tooltipCollector.collection.delete(this.matToolTip);
+        this.#tooltipCollector.collection.delete(this.#matToolTip);
     }
 }

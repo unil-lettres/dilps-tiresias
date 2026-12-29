@@ -65,23 +65,23 @@ import {shareReplay, tap} from 'rxjs/operators';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AddressComponent implements OnInit, OnChanges {
-    private readonly mapApiService = inject(MapApiService);
-    private readonly document = inject(DOCUMENT);
-    private readonly ngZone = inject(NgZone);
-    private readonly addressService = inject(AddressService);
+    readonly #mapApiService = inject(MapApiService);
+    readonly #document = inject(DOCUMENT);
+    readonly #ngZone = inject(NgZone);
+    readonly #addressService = inject(AddressService);
     protected readonly countryService = inject(CountryService);
-    private readonly site = inject(SITE);
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #site = inject(SITE);
+    readonly #destroyRef = inject(DestroyRef);
 
-    protected readonly googleMapLoaded = this.mapApiService.loaded.pipe(
+    protected readonly googleMapLoaded = this.#mapApiService.loaded.pipe(
         tap(() => {
             // load Places Autocomplete
-            this.icon = this.getIcon();
+            this.icon = this.#getIcon();
             // eslint-disable-next-line @typescript-eslint/no-deprecated
-            this.autocomplete = new google.maps.places.Autocomplete(this.inputRef().nativeElement);
-            this.moveSuggestionsIntoDialog();
-            this.autocomplete.addListener('place_changed', () => {
-                this.ngZone.run(() => {
+            this.#autocomplete = new google.maps.places.Autocomplete(this.inputRef().nativeElement);
+            this.#moveSuggestionsIntoDialog();
+            this.#autocomplete.addListener('place_changed', () => {
+                this.#ngZone.run(() => {
                     this.onPlaceChange();
                 });
             });
@@ -131,7 +131,7 @@ export class AddressComponent implements OnInit, OnChanges {
 
     protected icon: google.maps.Symbol | null = null;
     protected readonly mapOptions: google.maps.MapOptions = {
-        mapTypeId: this.site === Site.Dilps ? 'roadmap' : 'satellite',
+        mapTypeId: this.#site === Site.Dilps ? 'roadmap' : 'satellite',
         disableDefaultUI: true,
         zoomControl: true,
         gestureHandling: 'cooperative',
@@ -305,7 +305,7 @@ export class AddressComponent implements OnInit, OnChanges {
     };
     protected countries: CountriesQuery['countries']['items'][0][] = [];
     // eslint-disable-next-line @typescript-eslint/no-deprecated
-    private autocomplete: google.maps.places.Autocomplete | null = null;
+    #autocomplete: google.maps.places.Autocomplete | null = null;
 
     public ngOnChanges(): void {
         if (this.model?.latitude && this.model.longitude) {
@@ -332,7 +332,7 @@ export class AddressComponent implements OnInit, OnChanges {
      *
      * Not needed anymore once migrated to the new `PlaceAutocompleteElement`, which shows its suggestions within itself
      */
-    private moveSuggestionsIntoDialog(): void {
+    #moveSuggestionsIntoDialog(): void {
         const dialog = this.inputRef().nativeElement.closest('[popover]');
         if (!dialog) {
             return;
@@ -350,12 +350,12 @@ export class AddressComponent implements OnInit, OnChanges {
                 }
             }
         });
-        observer.observe(this.document.body, {childList: true});
-        this.destroyRef.onDestroy(() => observer.disconnect());
+        observer.observe(this.#document.body, {childList: true});
+        this.#destroyRef.onDestroy(() => observer.disconnect());
     }
 
     protected updateSearch(): void {
-        const address = this.getAddressAsString();
+        const address = this.#getAddressAsString();
         this.formCtrl.setValue(address);
     }
 
@@ -365,7 +365,7 @@ export class AddressComponent implements OnInit, OnChanges {
     }
 
     protected onPlaceChange(): void {
-        const place: google.maps.places.PlaceResult = this.autocomplete!.getPlace();
+        const place: google.maps.places.PlaceResult = this.#autocomplete!.getPlace();
 
         // verify result
         if (!place?.geometry) {
@@ -377,7 +377,7 @@ export class AddressComponent implements OnInit, OnChanges {
         this.longitude = place.geometry.location!.lng();
         this.zoom = 15;
 
-        merge(this.model!, this.addressService.buildAddress(place));
+        merge(this.model!, this.#addressService.buildAddress(place));
     }
 
     protected onMarkerDrag(ev: google.maps.MapMouseEvent): void {
@@ -396,7 +396,7 @@ export class AddressComponent implements OnInit, OnChanges {
                 },
             },
             places => {
-                const address = this.addressService.buildAddress(places![0], false);
+                const address = this.#addressService.buildAddress(places![0], false);
                 merge(this.model!, address);
                 this.model!.country = this.countries.find(c => c.code === address.countryIso2); // change reference
                 this.updateSearch();
@@ -404,7 +404,7 @@ export class AddressComponent implements OnInit, OnChanges {
         );
     }
 
-    private getIcon(color = '#ff9800'): google.maps.Symbol {
+    #getIcon(color = '#ff9800'): google.maps.Symbol {
         const iconSize = 48;
         const icon: google.maps.Symbol = {
             path:
@@ -421,7 +421,7 @@ export class AddressComponent implements OnInit, OnChanges {
         return icon;
     }
 
-    private getAddressAsString(): string {
+    #getAddressAsString(): string {
         const address = [
             this.model!.street,
             this.model!.postcode,

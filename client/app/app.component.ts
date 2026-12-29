@@ -13,77 +13,77 @@ import dilpsFavicon from '../favicon-dilps.svg';
 import tiresiasFavicon from '../favicon-tiresias.svg';
 
 class DelayedProgressBar {
-    private isVisible = false;
-    private isManualMode = false;
-    private progressTimeout: ReturnType<typeof setTimeout> | null = null;
-    private hideTimeout: ReturnType<typeof setTimeout> | null = null;
+    #isVisible = false;
+    #isManualMode = false;
+    #progressTimeout: ReturnType<typeof setTimeout> | null = null;
+    #hideTimeout: ReturnType<typeof setTimeout> | null = null;
 
     public constructor(private progressRef: NgProgressRef) {}
 
     public start(): void {
         // If in manual mode, network activity should not interfere
-        if (this.isManualMode) {
+        if (this.#isManualMode) {
             return;
         }
 
-        if (this.hideTimeout) {
-            clearTimeout(this.hideTimeout);
-            this.hideTimeout = null;
+        if (this.#hideTimeout) {
+            clearTimeout(this.#hideTimeout);
+            this.#hideTimeout = null;
         }
 
-        if (this.isVisible) {
+        if (this.#isVisible) {
             return;
         }
 
-        if (this.progressTimeout) {
-            clearTimeout(this.progressTimeout);
+        if (this.#progressTimeout) {
+            clearTimeout(this.#progressTimeout);
         }
 
-        this.progressTimeout = setTimeout(() => {
+        this.#progressTimeout = setTimeout(() => {
             // Check again in case manual mode was activated during timeout
-            if (!this.isManualMode) {
-                this.isVisible = true;
+            if (!this.#isManualMode) {
+                this.#isVisible = true;
                 this.progressRef?.start();
             }
-            this.progressTimeout = null;
+            this.#progressTimeout = null;
         }, 600);
     }
 
     public complete(): void {
         // If in manual mode, network activity should not interfere
-        if (this.isManualMode) {
+        if (this.#isManualMode) {
             return;
         }
 
-        if (this.progressTimeout) {
-            clearTimeout(this.progressTimeout);
-            this.progressTimeout = null;
+        if (this.#progressTimeout) {
+            clearTimeout(this.#progressTimeout);
+            this.#progressTimeout = null;
         }
 
-        if (!this.isVisible) {
+        if (!this.#isVisible) {
             return;
         }
 
-        this.hideTimeout = setTimeout(() => {
-            this.isVisible = false;
+        this.#hideTimeout = setTimeout(() => {
+            this.#isVisible = false;
             this.progressRef?.complete();
-            this.hideTimeout = null;
+            this.#hideTimeout = null;
         }, 300);
     }
 
     public startManual(): void {
-        this.isManualMode = true;
+        this.#isManualMode = true;
 
-        if (this.progressTimeout) {
-            clearTimeout(this.progressTimeout);
-            this.progressTimeout = null;
+        if (this.#progressTimeout) {
+            clearTimeout(this.#progressTimeout);
+            this.#progressTimeout = null;
         }
-        if (this.hideTimeout) {
-            clearTimeout(this.hideTimeout);
-            this.hideTimeout = null;
+        if (this.#hideTimeout) {
+            clearTimeout(this.#hideTimeout);
+            this.#hideTimeout = null;
         }
 
-        this.isVisible = true;
+        this.#isVisible = true;
         this.progressRef?.set(1);
     }
 
@@ -92,8 +92,8 @@ class DelayedProgressBar {
     }
 
     public completeManual(): void {
-        this.isManualMode = false;
-        this.isVisible = false;
+        this.#isManualMode = false;
+        this.#isVisible = false;
         this.progressRef?.complete();
     }
 }
@@ -106,12 +106,12 @@ class DelayedProgressBar {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AppComponent {
-    private readonly networkActivityService = inject(NetworkActivityService);
-    private readonly progressService = inject(ProgressService);
-    private readonly themeService = inject(NaturalThemeService);
-    private readonly site = inject(SITE);
-    private readonly title = inject(Title);
-    private readonly document = inject(DOCUMENT);
+    readonly #networkActivityService = inject(NetworkActivityService);
+    readonly #progressService = inject(ProgressService);
+    readonly #themeService = inject(NaturalThemeService);
+    readonly #site = inject(SITE);
+    readonly #title = inject(Title);
+    readonly #document = inject(DOCUMENT);
 
     private readonly ngProgressRef = viewChild.required(NgProgressRef);
 
@@ -120,31 +120,31 @@ export class AppComponent {
      */
     protected initialized = false;
 
-    private favIcon: HTMLLinkElement = this.document.querySelector('#favIcon')!;
+    #favIcon: HTMLLinkElement = this.#document.querySelector('#favIcon')!;
 
     public constructor() {
         effect(() => {
             const progressRef = this.ngProgressRef();
             const delayedProgressBar = new DelayedProgressBar(progressRef);
-            this.progressService.setProgressBar(delayedProgressBar);
-            this.networkActivityService.setProgressRef(delayedProgressBar);
+            this.#progressService.setProgressBar(delayedProgressBar);
+            this.#networkActivityService.setProgressRef(delayedProgressBar);
         });
 
-        this.themeService.setTheme(this.site.toLowerCase());
+        this.#themeService.setTheme(this.#site.toLowerCase());
 
         // Outside production, the environment's badge prefixes the title and marks the favicon, to tell tabs apart
         const siteTitle =
-            this.site === Site.Dilps
+            this.#site === Site.Dilps
                 ? "Dilps - Banque d'images d'histoire de l'art, UNIL"
                 : "Tiresias - Banque d'images d'archéologie et des sciences de l'Antiquité, UNIL";
-        this.title.setTitle(environmentBadge ? `[${environmentBadge.label}] ${siteTitle}` : siteTitle);
+        this.#title.setTitle(environmentBadge ? `[${environmentBadge.label}] ${siteTitle}` : siteTitle);
         if (environmentBadge) {
-            this.favIcon.href = badgeFavicon(
-                this.site === Site.Dilps ? dilpsFavicon : tiresiasFavicon,
+            this.#favIcon.href = badgeFavicon(
+                this.#site === Site.Dilps ? dilpsFavicon : tiresiasFavicon,
                 environmentBadge,
             );
         } else {
-            this.favIcon.href = this.site === Site.Dilps ? 'favicon-dilps.svg' : 'favicon-tiresias.svg';
+            this.#favIcon.href = this.#site === Site.Dilps ? 'favicon-dilps.svg' : 'favicon-tiresias.svg';
         }
     }
 }

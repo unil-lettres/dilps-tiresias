@@ -41,8 +41,8 @@ import {LogoComponent} from '../shared/components/logo/logo.component';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class LoginComponent implements OnInit, OnDestroy {
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
+    readonly #route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
     protected readonly userService = inject(UserService);
     protected readonly dialog = inject(MatDialog);
     protected readonly snackBar = inject(MatSnackBar);
@@ -67,20 +67,20 @@ export class LoginComponent implements OnInit, OnDestroy {
     /**
      * Subscription to the logged in user observable
      */
-    private currentUser: Subscription | null = null;
+    #currentUser: Subscription | null = null;
 
     public ngOnInit(): void {
-        this.returnUrl = this.route.snapshot.queryParams.returnUrl || '/';
-        const logout = this.route.snapshot.queryParams.logout || false;
+        this.returnUrl = this.#route.snapshot.queryParams.returnUrl || '/';
+        const logout = this.#route.snapshot.queryParams.logout || false;
 
         // Attempt to skip login if user is already logged in
         if (!logout) {
-            this.currentUser = this.userService.getCurrentUser().subscribe(user => {
+            this.#currentUser = this.userService.getCurrentUser().subscribe(user => {
                 if (user) {
                     if (!user.termsAgreement) {
-                        this.showTerms(user);
+                        this.#showTerms(user);
                     } else {
-                        this.redirect();
+                        this.#redirect();
                     }
                 }
             });
@@ -88,7 +88,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
-        this.currentUser?.unsubscribe();
+        this.#currentUser?.unsubscribe();
     }
 
     /**
@@ -102,14 +102,14 @@ export class LoginComponent implements OnInit, OnDestroy {
             .pipe(finalize(() => (this.loading = false)))
             .subscribe(user => {
                 if (!user.termsAgreement) {
-                    this.showTerms(user);
+                    this.#showTerms(user);
                 } else {
-                    this.redirect();
+                    this.#redirect();
                 }
             });
     }
 
-    private showTerms(user: NonNullable<ViewerQuery['viewer']>): void {
+    #showTerms(user: NonNullable<ViewerQuery['viewer']>): void {
         this.dialog
             .open(TermsAgreementComponent, {maxWidth: 700})
             .afterClosed()
@@ -120,7 +120,7 @@ export class LoginComponent implements OnInit, OnDestroy {
                             id: user.id,
                             termsAgreement: formatIsoDateTime(new Date()),
                         })
-                        .subscribe(() => this.redirect());
+                        .subscribe(() => this.#redirect());
                 } else {
                     this.userService.logout();
                 }
@@ -130,8 +130,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     /**
      * Redirect to home or redirect URL from GET params
      */
-    private redirect(): void {
-        this.router.navigateByUrl(this.returnUrl || '/');
+    #redirect(): void {
+        this.#router.navigateByUrl(this.returnUrl || '/');
     }
 
     /**

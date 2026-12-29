@@ -152,11 +152,11 @@ importers:
         specifier: ^8.10.0
         version: 8.10.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(@bugsnag/js@8.10.0)
       '@ecodev/angular-natural-gallery':
-        specifier: ^27.1.1
-        version: 27.1.1(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))
+        specifier: ^27.1.2
+        version: 27.1.2(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))
       '@ecodev/natural':
-        specifier: 74.0.3
-        version: 74.0.3(b3cfaa4fe6f61b643c83a2b6d3202981)
+        specifier: 74.1.3
+        version: 74.1.3(b3cfaa4fe6f61b643c83a2b6d3202981)
       '@ecodev/natural-layout':
         specifier: ^2.0.6
         version: 2.0.6
@@ -727,8 +727,8 @@ packages:
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
 
-  '@ecodev/angular-natural-gallery@27.1.1':
-    resolution: {integrity: sha512-WJfnucm10WfnAtglN1T2TpxqtFevWD3s9i4hDa0NxjT5bSOCkN/vRF5svNfGIFwKKPixL53ZaUc+l2Omt1i/WQ==}
+  '@ecodev/angular-natural-gallery@27.1.2':
+    resolution: {integrity: sha512-v3isK9IYjui+F+6QPJWXyzSu1gnLYHE0O3wCyxggEn4jpLnLY3d7Z0/mBTnLyKhBRlvnliwyF3ZumUe6AdJV9w==}
     peerDependencies:
       '@angular/common': ^22.1.0
       '@angular/core': ^22.1.0
@@ -740,8 +740,8 @@ packages:
   '@ecodev/natural-layout@2.0.6':
     resolution: {integrity: sha512-L24MIxIcN3AZhdfv97X+RlVmSs5M0IR/UBt6YBDGPpv0YuxfBBkquVvdhcD2xyMODxs+bjttfJoQ1iw5P20tUw==}
 
-  '@ecodev/natural@74.0.3':
-    resolution: {integrity: sha512-tGz6Y79+1a4vQdh0DM9p3AmjwQafb9AJhd7xMjitPQmES4s6wiikwEhmqcIyL5o1it52QICvKXkKtpvfKYNfBg==}
+  '@ecodev/natural@74.1.3':
+    resolution: {integrity: sha512-v0h/vjBVvfBQCDLhvYohAIrmKvpKmfzv/UxUq3EmEFr2ZSOTARyi0yU6nAua4XeXyeM/7onB+QekJt0RgN+oxQ==}
     hasBin: true
     peerDependencies:
       '@angular/cdk': ^22.1.0
@@ -4974,7 +4974,7 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.3': {}
 
-  '@ecodev/angular-natural-gallery@27.1.1(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))':
+  '@ecodev/angular-natural-gallery@27.1.2(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))':
     dependencies:
       '@angular/common': 22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2)
       '@angular/core': 22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3)
@@ -4985,7 +4985,7 @@ snapshots:
 
   '@ecodev/natural-layout@2.0.6': {}
 
-  '@ecodev/natural@74.0.3(b3cfaa4fe6f61b643c83a2b6d3202981)':
+  '@ecodev/natural@74.1.3(b3cfaa4fe6f61b643c83a2b6d3202981)':
     dependencies:
       '@angular/cdk': 22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/forms@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2)
       '@angular/common': 22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2)

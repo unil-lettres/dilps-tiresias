@@ -35,7 +35,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ViewListComponent implements OnInit, ViewInterface {
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
 
     /**
      * DataSource containing cards
@@ -63,7 +63,7 @@ export class ViewListComponent implements OnInit, ViewInterface {
     public ngOnInit(): void {
         this.dataSource
             .connect()
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(cards => {
                 this.cards = cards;
                 this.selectionModel.clear();

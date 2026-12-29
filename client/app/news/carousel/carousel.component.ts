@@ -17,7 +17,7 @@ export class CarouselComponent implements OnInit, OnDestroy {
 
     protected newses: NewsesQuery['newses']['items'][0][] = [];
     protected readonly currentIndex = signal(0);
-    private autoplayInterval?: ReturnType<typeof setInterval>;
+    #autoplayInterval?: ReturnType<typeof setInterval>;
 
     public ngOnInit(): void {
         const qvm = new NaturalQueryVariablesManager<NewsesQueryVariables>();
@@ -26,44 +26,44 @@ export class CarouselComponent implements OnInit, OnDestroy {
         this.newsService.getAll(qvm).subscribe(result => {
             this.newses = result.items;
             if (this.newses.length > 0) {
-                this.startAutoplay();
+                this.#startAutoplay();
             }
         });
     }
 
     public ngOnDestroy(): void {
-        this.stopAutoplay();
+        this.#stopAutoplay();
     }
 
     protected next(): void {
         this.currentIndex.update(index => (index + 1) % this.newses.length);
-        this.resetAutoplay();
+        this.#resetAutoplay();
     }
 
     protected previous(): void {
         this.currentIndex.update(index => (index - 1 + this.newses.length) % this.newses.length);
-        this.resetAutoplay();
+        this.#resetAutoplay();
     }
 
     protected goToSlide(index: number): void {
         this.currentIndex.set(index);
-        this.resetAutoplay();
+        this.#resetAutoplay();
     }
 
-    private resetAutoplay(): void {
-        this.stopAutoplay();
-        this.startAutoplay();
+    #resetAutoplay(): void {
+        this.#stopAutoplay();
+        this.#startAutoplay();
     }
 
-    private startAutoplay(): void {
-        this.autoplayInterval = setInterval(() => {
+    #startAutoplay(): void {
+        this.#autoplayInterval = setInterval(() => {
             this.next();
         }, 5000);
     }
 
-    private stopAutoplay(): void {
-        if (this.autoplayInterval) {
-            clearInterval(this.autoplayInterval);
+    #stopAutoplay(): void {
+        if (this.#autoplayInterval) {
+            clearInterval(this.#autoplayInterval);
         }
     }
 }
